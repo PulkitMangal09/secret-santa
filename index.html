@@ -684,7 +684,7 @@ async function create(){
  try{
   const [r]=await Promise.all([api('POST','/api/events',{name:D.ev,budget:D.budget,currency:D.cur||'₹',date:D.date,note:D.note,people:D.people,pairs:D.pairs,noSwap:D.noSwap}),pause]);
   D=blank();saveDraft();renderSetup();
-  await loadDash(r.id,r.emailed?'':'The names are drawn, but the invite emails didn’t go out. Use “Resend invite” for each person.');
+  await loadDash(r.id,r.emailed?'Invites sent! Tell everyone to check their Promotions and Spam folders too, as first emails from a new sender sometimes land there.':'The names are drawn, but the invite emails didn’t go out. Use “Resend invite” for each person.');
   $('#dash').scrollIntoView({behavior:reduce?'auto':'smooth'});
   setTimeout(()=>confetti(innerWidth/2,innerHeight*.35),reduce?0:450);
  }catch(e){

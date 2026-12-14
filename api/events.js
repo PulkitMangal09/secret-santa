@@ -60,7 +60,7 @@ export default handle({
     await store.createEvent(event, ek(me), matches, TTL);
 
     let emailed = true;
-    try { await mail.send(people.map((p) => inviteMessage(ev, p, id, me))); }
+    try { await mail.send(people.map((p) => inviteMessage(ev, p, id, me, people))); }
     catch (e) { console.error(e); emailed = false; }
     res.status(201).json({ id, emailed });
   },

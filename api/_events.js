@@ -8,17 +8,25 @@ export async function loadEvent(id) {
   return ev;
 }
 
-export function inviteMessage(ev, person, id, organizer) {
+export function inviteMessage(ev, person, id, organizer, people = ev.people || []) {
   const link = `${siteUrl()}/#e-${id}`;
-  const facts = [ev.budget && `Budget: ${escHtml(ev.budget)}`, ev.date && `Exchange: ${escHtml(ev.date)}`].filter(Boolean).join(' &middot; ');
+  const orgName = people.find((p) => p.email === organizer)?.name;
+  const who = orgName || organizer;
+  const facts = [ev.budget && `Budget: ${ev.budget}`, ev.date && `Exchange day: ${new Date(ev.date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}`].filter(Boolean);
   return {
     to: person.email,
-    subject: `You're in ${ev.name}! Unwrap your Secret Santa match`,
-    text: `Hi ${person.name}! ${organizer} added you to the Secret Santa "${ev.name}". Open ${link} and sign in with this email address to unwrap the name you're buying for.${ev.budget ? ' Budget: ' + ev.budget + '.' : ''}${ev.date ? ' Exchange: ' + ev.date + '.' : ''}`,
-    html: emailHtml(`Hi ${person.name}, your match is wrapped!`, [
-      `${escHtml(organizer)} added you to <b>${escHtml(ev.name)}</b>. Your match is waiting inside a present. Nobody else can see it, not even the organiser.`,
-      facts,
-      'Sign in with this email address to unwrap it.',
-    ].filter(Boolean), { href: link, text: 'Unwrap my match' }),
+    fromName: orgName,
+    replyTo: organizer,
+    subject: `${who} added you to ${ev.name} (Secret Santa)`,
+    text: [`Hi ${person.name},`, '',
+      `${who} added you to the Secret Santa "${ev.name}". Your match is ready, and only you can see it.`,
+      ...(facts.length ? ['', ...facts] : []), '',
+      `Open this link and sign in with this email address to see who you're buying for:`, link, '',
+      `Questions? Just reply to this email to reach ${who}.`].join('\n'),
+    html: emailHtml(`Hi ${person.name},`, [
+      `${escHtml(who)} added you to the Secret Santa <b>${escHtml(ev.name)}</b>. Your match is ready, and only you can see it. Not even ${escHtml(orgName || 'the organiser')} knows who you got.`,
+      facts.length && facts.map(escHtml).join('<br>'),
+      'Sign in with this email address to see who you\u2019re buying for.',
+    ].filter(Boolean), { href: link, text: 'See my match' }, `Questions? Just reply to this email to reach ${escHtml(who)}.`),
   };
 }

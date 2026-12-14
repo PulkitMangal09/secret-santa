@@ -95,21 +95,24 @@ export const mail = {
     const r = await fetch('https://api.resend.com/emails/batch', {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(messages.map((m) => ({ from, ...m, to: [m.to] }))),
+      body: JSON.stringify(messages.map(({ fromName, replyTo, ...m }) => {
+        const addr = (from.match(/<([^>]+)>/) || [, from])[1];
+        const name = String(fromName || '').replace(/["<>\\\r\n,;]/g, '').trim().slice(0, 40);
+        return { from: name ? `${name} via Secret Santa <${addr}>` : from, ...(replyTo ? { reply_to: replyTo } : {}), ...m, to: [m.to] };
+      })),
     });
     if (!r.ok) throw new Error('Email failed: ' + r.status + ' ' + (await r.text()).slice(0, 300));
   },
 };
 export const siteUrl = () => process.env.SITE_URL || 'https://santa.pulki.in';
 const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-export function emailHtml(title, lines, button) {
-  return `<div style="font-family:Arial,sans-serif;background:#0b2a21;padding:28px 12px">
-<div style="max-width:480px;margin:auto;background:#fffaf2;border-radius:18px;padding:28px;color:#1f1a1a">
-<p style="margin:0 0 6px;color:#c8233c;font-weight:bold">Secret Santa</p>
-<h1 style="margin:0 0 14px;font-size:24px">${escHtml(title)}</h1>
-${lines.map((l) => `<p style="margin:0 0 12px;font-size:16px;line-height:1.5">${l}</p>`).join('')}
-${button ? `<p style="margin:20px 0 6px"><a href="${escHtml(button.href)}" style="background:#c8233c;color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:bold;display:inline-block">${escHtml(button.text)}</a></p>` : ''}
-</div></div>`;
+export function emailHtml(title, lines, button, footer) {
+  return `<div style="font-family:Arial,Helvetica,sans-serif;color:#222;font-size:16px;line-height:1.55;max-width:520px">
+<p style="margin:0 0 14px">${escHtml(title)}</p>
+${lines.map((l) => `<p style="margin:0 0 14px">${l}</p>`).join('\n')}
+${button ? `<p style="margin:0 0 18px"><a href="${escHtml(button.href)}" style="color:#b3203a;font-weight:bold">${escHtml(button.text)}</a><br><span style="color:#777;font-size:13px">${escHtml(button.href)}</span></p>` : ''}
+${footer ? `<p style="margin:0;color:#777;font-size:13px">${footer}</p>` : ''}
+</div>`;
 }
 export { escHtml };
 
