@@ -315,7 +315,7 @@ let S;
 try{S=JSON.parse(localStorage.getItem(STORE))}catch(e){}
 if(!S||!Array.isArray(S.people))S=JSON.parse(JSON.stringify(SAMPLE));
 const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}};
-const defaultBase=()=>(framed&&SITE)?SITE:location.href.split('#')[0];
+const defaultBase=()=>(framed&&SITE)?SITE:location.origin+location.pathname;
 
 function fmtDate(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return '';const[y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'long',year:'numeric'})}
 
