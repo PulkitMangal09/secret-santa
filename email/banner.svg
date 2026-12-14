@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 230" width="600" height="230">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a231c"/>
+      <stop offset="1" stop-color="#155240"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff6d8" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#fff6d8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="nose" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ff5a5a" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#ff5a5a" stop-opacity="0"/>
+    </radialGradient>
+    <g id="deer">
+      <!-- legs (gallop) -->
+      <g stroke="#6e4329" stroke-width="2.6" stroke-linecap="round" fill="none">
+        <path d="M-8 3 L-15 9 L-19 7"/>
+        <path d="M-5 4 L-11 11 L-15 10"/>
+        <path d="M8 3 L15 8 L20 7"/>
+        <path d="M11 2 L19 5 L23 3"/>
+      </g>
+      <ellipse cx="0" cy="0" rx="14" ry="7" fill="#8a5a3c"/>
+      <ellipse cx="2" cy="2.5" rx="9" ry="3.5" fill="#c49a73"/>
+      <path d="M13 -3 q6 -3 6 2 q-3 1 -6 1z" fill="#f5ead8"/>
+      <path d="M-9 -4 L-15 -13 L-11 -16 L-4 -5z" fill="#8a5a3c"/>
+      <ellipse cx="-16" cy="-15" rx="6" ry="4" fill="#8a5a3c"/>
+      <ellipse cx="-12" cy="-19" rx="2.2" ry="1.2" fill="#6e4329" transform="rotate(-30 -12 -19)"/>
+      <circle cx="-17" cy="-16" r="0.9" fill="#1b1b1b"/>
+      <g stroke="#d9b26f" stroke-width="1.6" stroke-linecap="round" fill="none">
+        <path d="M-14 -18 L-12 -26 M-13 -22 L-9 -24 M-12.5 -25 L-15 -29"/>
+        <path d="M-17 -18 L-19 -25 M-18.5 -22 L-22 -23"/>
+      </g>
+      <circle class="n" cx="-22" cy="-14.5" r="1.8" fill="#3a2519"/>
+      <path d="M-3 -6 q3 -2 6 0" stroke="#c8233c" stroke-width="2" fill="none"/>
+      <circle cx="0" cy="-5" r="1.3" fill="#f2b84b"/>
+    </g>
+    <g id="tree">
+      <path d="M0 -38 L13 -14 L6 -14 L16 2 L-16 2 L-6 -14 L-13 -14z" fill="#0f3b2e"/>
+      <path d="M0 -38 L5 -29 L2 -27 L0 -30 L-2 -27 L-5 -29z M-6 -14 L-3 -11 L0 -14 L3 -11 L6 -14 L9 -14 L4 -16 L-4 -16 L-9 -14z" fill="#ffffff" opacity="0.9"/>
+      <rect x="-2.5" y="2" width="5" height="6" fill="#5a3a26"/>
+    </g>
+  </defs>
+
+  <rect width="600" height="230" fill="url(#sky)"/>
+
+  <!-- stars and snow -->
+  <g fill="#ffffff">
+    <circle cx="30" cy="40" r="1.2" opacity=".8"/><circle cx="90" cy="22" r="1" opacity=".6"/><circle cx="150" cy="55" r="1.4" opacity=".7"/>
+    <circle cx="205" cy="30" r="1" opacity=".5"/><circle cx="250" cy="70" r="1.6" opacity=".8"/><circle cx="300" cy="25" r="1.1" opacity=".6"/>
+    <circle cx="340" cy="120" r="1.3" opacity=".7"/><circle cx="395" cy="20" r="1" opacity=".6"/><circle cx="560" cy="30" r="1.5" opacity=".8"/>
+    <circle cx="585" cy="95" r="1.1" opacity=".6"/><circle cx="20" cy="110" r="1.6" opacity=".7"/><circle cx="120" cy="130" r="1.2" opacity=".6"/>
+    <circle cx="275" cy="140" r="1.5" opacity=".7"/><circle cx="520" cy="140" r="1.3" opacity=".7"/><circle cx="60" cy="160" r="1.8" opacity=".8"/>
+    <circle cx="180" cy="160" r="1.2" opacity=".6"/><circle cx="455" cy="150" r="1.7" opacity=".8"/><circle cx="230" cy="110" r="1" opacity=".5"/>
+    <circle cx="545" cy="62" r="1.2" opacity=".7"/><circle cx="420" cy="132" r="1" opacity=".6"/><circle cx="330" cy="160" r="1.4" opacity=".7"/>
+    <circle cx="100" cy="85" r="1.1" opacity=".6"/><circle cx="12" cy="75" r="1" opacity=".5"/><circle cx="380" cy="150" r="1.2" opacity=".6"/>
+  </g>
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="1" opacity=".85">
+    <g transform="translate(575 125)"><path d="M0 -5 V5 M-4.3 -2.5 L4.3 2.5 M-4.3 2.5 L4.3 -2.5"/></g>
+    <g transform="translate(305 105)"><path d="M0 -4 V4 M-3.4 -2 L3.4 2 M-3.4 2 L3.4 -2"/></g>
+    <g transform="translate(25 140)"><path d="M0 -4 V4 M-3.4 -2 L3.4 2 M-3.4 2 L3.4 -2"/></g>
+  </g>
+
+  <!-- moon -->
+  <circle cx="505" cy="74" r="80" fill="url(#glow)"/>
+  <circle cx="505" cy="74" r="44" fill="#fff3cf"/>
+  <circle cx="490" cy="62" r="7" fill="#f1e2b4" opacity=".7"/><circle cx="520" cy="90" r="5" fill="#f1e2b4" opacity=".7"/><circle cx="515" cy="58" r="3" fill="#f1e2b4" opacity=".7"/>
+
+  <!-- string of lights -->
+  <path d="M0 6 Q50 26 100 6 T200 6 T300 6 T400 6 T500 6 T600 6" stroke="#20332c" stroke-width="2" fill="none"/>
+  <g>
+    <ellipse cx="25" cy="15" rx="4" ry="6" fill="#ff4d5e"/><ellipse cx="50" cy="19" rx="4" ry="6" fill="#ffd166"/><ellipse cx="75" cy="15" rx="4" ry="6" fill="#4cc38a"/>
+    <ellipse cx="125" cy="15" rx="4" ry="6" fill="#6fb7ff"/><ellipse cx="150" cy="19" rx="4" ry="6" fill="#ff4d5e"/><ellipse cx="175" cy="15" rx="4" ry="6" fill="#ffd166"/>
+    <ellipse cx="225" cy="15" rx="4" ry="6" fill="#4cc38a"/><ellipse cx="250" cy="19" rx="4" ry="6" fill="#6fb7ff"/><ellipse cx="275" cy="15" rx="4" ry="6" fill="#ff4d5e"/>
+    <ellipse cx="325" cy="15" rx="4" ry="6" fill="#ffd166"/><ellipse cx="350" cy="19" rx="4" ry="6" fill="#4cc38a"/><ellipse cx="375" cy="15" rx="4" ry="6" fill="#6fb7ff"/>
+    <ellipse cx="425" cy="15" rx="4" ry="6" fill="#ff4d5e"/><ellipse cx="450" cy="19" rx="4" ry="6" fill="#ffd166"/><ellipse cx="475" cy="15" rx="4" ry="6" fill="#4cc38a"/>
+    <ellipse cx="525" cy="15" rx="4" ry="6" fill="#6fb7ff"/><ellipse cx="550" cy="19" rx="4" ry="6" fill="#ff4d5e"/><ellipse cx="575" cy="15" rx="4" ry="6" fill="#ffd166"/>
+  </g>
+
+  <!-- title -->
+  <text x="34" y="92" font-family="Fredoka, 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="700" font-size="44" fill="#ffffff">Secret Santa</text>
+  <text x="36" y="122" font-family="Fredoka, 'Arial Rounded MT Bold', Arial, sans-serif" font-weight="600" font-size="22" fill="#f2b84b">Ho, ho, ho!</text>
+
+  <!-- reins -->
+  <path d="M318 74 Q345 84 352 86 Q378 94 388 97 Q412 104 426 108 Q446 114 462 118" stroke="#f2b84b" stroke-width="1.2" fill="none" opacity=".9"/>
+
+  <!-- reindeer team, Rudolph in front -->
+  <circle cx="296" cy="61" r="9" fill="url(#nose)"/>
+  <use href="#deer" transform="translate(318 76)"/>
+  <circle cx="296" cy="61.5" r="2" fill="#ff3b3b"/>
+  <use href="#deer" transform="translate(356 89)"/>
+  <use href="#deer" transform="translate(394 102)"/>
+
+  <!-- sleigh with Santa -->
+  <g transform="translate(436 118)">
+    <!-- sack and presents -->
+    <circle cx="42" cy="-24" r="12" fill="#8a5a3c"/>
+    <rect x="30" y="-36" width="10" height="10" rx="1.5" fill="#4cc38a"/><rect x="34.2" y="-36" width="1.6" height="10" fill="#fff"/>
+    <rect x="46" y="-40" width="9" height="9" rx="1.5" fill="#6fb7ff"/><rect x="49.7" y="-40" width="1.6" height="9" fill="#fff"/>
+    <!-- Santa -->
+    <circle cx="20" cy="-20" r="10" fill="#c8233c"/>
+    <path d="M10 -22 q10 6 20 0" stroke="#ffffff" stroke-width="3" fill="none"/>
+    <circle cx="18" cy="-33" r="6.5" fill="#f6d2b5"/>
+    <path d="M11.5 -32 q6.5 14 13 0 q-1 8 -6.5 9 q-5.5 -1 -6.5 -9z" fill="#ffffff"/>
+    <path d="M12 -37 L25 -37 L31 -48 Z" fill="#c8233c"/>
+    <rect x="11" y="-39" width="15" height="3.5" rx="1.7" fill="#ffffff"/>
+    <circle cx="31.5" cy="-48" r="2.6" fill="#ffffff"/>
+    <circle cx="16" cy="-34" r=".9" fill="#1b1b1b"/>
+    <path d="M9 -22 L2 -28" stroke="#c8233c" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="1.5" cy="-28.5" r="2.4" fill="#ffffff"/>
+    <!-- sleigh body -->
+    <path d="M-6 -16 C-14 -18 -14 -6 -6 -7 L-2 2 L50 2 Q60 2 62 -16 L58 -16 Q54 -6 44 -10 L4 -10 Q0 -16 -6 -16Z" fill="#c8233c"/>
+    <path d="M-1 -4 L48 -4" stroke="#f2b84b" stroke-width="2.4"/>
+    <path d="M6 2 L4 9 M42 2 L44 9" stroke="#f2b84b" stroke-width="2"/>
+    <path d="M-10 6 Q-14 12 -6 12 L56 12 Q64 12 64 6" stroke="#f2b84b" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- snowy ground -->
+  <path d="M0 196 Q80 172 170 190 T360 186 T600 180 V230 H0Z" fill="#e6f0ec"/>
+  <path d="M0 206 Q110 186 230 204 T460 200 T600 196 V230 H0Z" fill="#fffaf2"/>
+  <use href="#tree" transform="translate(40 188) scale(1.1)"/>
+  <use href="#tree" transform="translate(72 194) scale(.8)"/>
+  <use href="#tree" transform="translate(548 182) scale(1.05)"/>
+  <use href="#tree" transform="translate(578 188) scale(.75)"/>
+  <!-- presents in the snow -->
+  <g transform="translate(470 196)">
+    <rect x="0" y="0" width="22" height="18" rx="2" fill="#c8233c"/><rect x="9.5" y="0" width="3" height="18" fill="#f2b84b"/>
+    <path d="M11 0 q-8 -9 -9 -1 M11 0 q8 -9 9 -1" stroke="#f2b84b" stroke-width="2.2" fill="none"/>
+    <rect x="26" y="6" width="16" height="12" rx="2" fill="#4cc38a"/><rect x="32.5" y="6" width="3" height="12" fill="#ffffff"/>
+  </g>
+</svg>
