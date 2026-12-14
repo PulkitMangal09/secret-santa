@@ -75,12 +75,6 @@ button.ghost{background:transparent}
 details{margin-top:14px}
 summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .pairs{columns:2 220px;padding-left:20px;margin:6px 0}
-footer{background:var(--redd);color:var(--snow)}
-footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px 32px}
-footer h3{font-size:19px;margin-bottom:6px}
-footer p{opacity:.9;font-size:15px}
-footer input{background:#fff;color:#211b1b;border-color:transparent}
-footer button{background:var(--gold);border-color:var(--gold);color:#3a2300}
 /* reveal */
 #reveal{background:var(--red);color:var(--snow);min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center}
 #reveal .wrap{max-width:560px;width:100%}
@@ -216,27 +210,6 @@ footer button{background:var(--gold);border-color:var(--gold);color:#3a2300}
  </div>
 </section>
 
-<footer class="band">
- <div class="wrap">
-  <div>
-   <h3>Private by design</h3>
-   <p>The draw runs in your browser. Nothing is uploaded and there's no account. Your list stays saved on this device so you can come back and copy the links again.</p>
-  </div>
-  <div>
-   <h3>Link address</h3>
-   <p id="baseHint">Links start with this page's web address. If you host the page somewhere else, paste the new address here before copying links.</p>
-   <input id="base" aria-label="Page address used in links" spellcheck="false">
-  </div>
-  <div>
-   <h3>Got a code instead?</h3>
-   <form class="row" id="codeForm">
-    <input id="code" placeholder="Paste a link or code" aria-label="Link or code" spellcheck="false" autocomplete="off">
-    <button type="submit">Reveal</button>
-   </form>
-   <p id="codeErr" role="status"></p>
-  </div>
- </div>
-</footer>
 </div>
 
 <main id="reveal" class="band" hidden>
@@ -315,8 +288,10 @@ const SAMPLE={ev:'Team Secret Santa',budget:'₹1,000',date:'2026-12-24',note:'B
 let S;
 try{S=JSON.parse(localStorage.getItem(STORE))}catch(e){}
 if(!S||!Array.isArray(S.people))S=JSON.parse(JSON.stringify(SAMPLE));
+S.links=null; // rebuild with the current https address; older links still open
 const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}};
-const defaultBase=()=>(framed&&SITE)?SITE:location.origin+location.pathname;
+const local=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const defaultBase=()=>(framed&&SITE)?SITE:(location.protocol==='http:'&&!local?'https:':location.protocol)+'//'+location.host+location.pathname;
 
 function fmtDate(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return '';const[y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'long',year:'numeric'})}
 
@@ -332,15 +307,13 @@ function renderSetup(){
  $('#exList').innerHTML=S.pairs.map(([x,y],i)=>`<li>${esc(x)} & ${esc(y)}<button type="button" data-rx="${i}" aria-label="Unblock ${esc(x)} and ${esc(y)}">×</button></li>`).join('');
  $('#ev').value=S.ev||'';$('#budget').value=S.budget||'';$('#date').value=S.date||'';$('#note').value=S.note||'';
  $('#noSwap').checked=!!S.noSwap;
- $('#base').value=S.base||defaultBase();
- baseWarn();
  renderResults();
 }
 
 function linkFor(g){
  const r=S.result[g];
  const tok=encode({g,r,e:S.ev||'',b:S.budget||'',d:S.date||'',n:S.note||''});
- return ($('#base').value.trim()||defaultBase()).split('#')[0]+'#s-'+tok;
+ return defaultBase()+'#s-'+tok;
 }
 function renderResults(){
  const has=S.result&&S.people.every(p=>S.result[p]);
@@ -362,12 +335,6 @@ async function copy(text,btn){
  setTimeout(()=>{btn.textContent=old;btn.classList.remove('ok')},1800);
 }
 
-function baseWarn(){
- const v=$('#base').value.trim();
- $('#baseHint').textContent=/^file:/i.test(v)
-  ?'This page is opened from a file on your computer, so links won’t work for anyone else. Put the page online (GitHub Pages, Netlify Drop) and paste its address here.'
-  :'Links start with this page’s web address. If you host the page somewhere else, paste the new address here before copying links.';
-}
 
 $('#addForm').addEventListener('submit',e=>{
  e.preventDefault();
@@ -393,7 +360,6 @@ $('#addEx').addEventListener('click',()=>{
 $('#exList').addEventListener('click',e=>{const i=e.target.dataset.rx;if(i==null)return;S.pairs.splice(+i,1);invalidate()});
 ['ev','budget','date','note'].forEach(id=>$('#'+id).addEventListener('change',()=>{S[id]=$('#'+id).value.trim();S.links=null;S.sample=false;save();renderResults()}));
 $('#noSwap').addEventListener('change',()=>{S.noSwap=$('#noSwap').checked;invalidate()});
-$('#base').addEventListener('change',()=>{const v=$('#base').value.trim().split('#')[0];S.base=v===defaultBase()?'':v;S.links=null;baseWarn();save();renderResults()});
 
 function doDraw(){
  const r=drawNames(S.people,S.pairs,S.noSwap);
@@ -415,11 +381,6 @@ $('#people').addEventListener('click',e=>{
   copy(`Hi ${p}! Your Secret Santa match${S.ev?' for '+S.ev:''} is ready. Open this link when no one's looking, and keep it to yourself:\n${S.links[p]}${bits?'\n'+bits+'.':''}`,e.target)}
 });
 
-$('#codeForm').addEventListener('submit',e=>{
- e.preventDefault();
- const v=$('#code').value.trim();const m=v.match(/s-([a-z2-9]+)\s*$/i);const tok=(m?m[1]:v).toLowerCase();
- try{decode(tok);$('#codeErr').textContent='';location.hash='s-'+tok}catch(err){$('#codeErr').textContent='That code doesn’t look right. Paste the whole link.'}
-});
 
 // reveal view
 const snow=$('#snow');
