@@ -124,3 +124,6 @@ revoke execute on function rl_hit(text, int, int), otp_check(text, text, int),
 grant execute on function rl_hit(text, int, int), otp_check(text, text, int),
   create_event(text, text, jsonb, timestamptz, jsonb), list_for(text), reveal_match(text, text)
   to service_role;
+
+-- Belt and braces: the public roles get no table access at all.
+revoke all on otp_codes, rate_limits, events, matches, members from anon, authenticated;
