@@ -1,11 +1,11 @@
 // Helpers shared by the exchange endpoints.
-import { HttpError, redis, siteUrl, emailHtml, escHtml } from './_lib.js';
+import { HttpError, store, siteUrl, emailHtml, escHtml } from './_lib.js';
 
 export async function loadEvent(id) {
   if (!/^[A-Za-z0-9_-]{8,32}$/.test(String(id || ''))) throw new HttpError(404, 'This exchange doesn’t exist.');
-  const raw = await redis('GET', 'ev:' + id);
-  if (!raw) throw new HttpError(404, 'This exchange doesn’t exist or has been deleted.');
-  return JSON.parse(raw);
+  const ev = await store.getEvent(id);
+  if (!ev) throw new HttpError(404, 'This exchange doesn\u2019t exist or has been deleted.');
+  return ev;
 }
 
 export function inviteMessage(ev, person, id, organizer) {

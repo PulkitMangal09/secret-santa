@@ -1,28 +1,8 @@
 // Shared server helpers: storage, sessions, encryption, email, draw.
 import crypto from 'node:crypto';
 
-/* ---------- storage (Upstash Redis REST) ---------- */
-const R_URL = () => process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const R_TOK = () => process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-
-async function upstash(path, body) {
-  if (!R_URL() || !R_TOK()) throw new HttpError(503, 'Storage is not set up yet.');
-  const r = await fetch(R_URL() + path, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${R_TOK()}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  const j = await r.json();
-  if (!r.ok || j.error) throw new Error('Storage error: ' + (j.error || r.status));
-  return j;
-}
-// db.call / db.many can be swapped for an in-memory store in local tests.
-export const db = {
-  call: async (cmd) => (await upstash('', cmd)).result,
-  many: async (cmds) => (await upstash('/pipeline', cmds)).map((x) => { if (x.error) throw new Error(x.error); return x.result; }),
-};
-export const redis = (...cmd) => db.call(cmd.map(String));
-export const pipeline = (cmds) => db.many(cmds.map((c) => c.map(String)));
+import { store } from './_store.js';
+export { store };
 
 /* ---------- errors and request helpers ---------- */
 export class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
@@ -35,7 +15,7 @@ export function handle(routes) {
       if (!fn) throw new HttpError(405, 'Method not allowed.');
       await fn(req, res);
     } catch (e) {
-      const known = e instanceof HttpError;
+      const known = e instanceof HttpError || e.status === 503;
       if (!known) console.error(e);
       res.status(known ? e.status : 500).json({ error: known ? e.message : 'Something went wrong. Try again.' });
     }
@@ -102,11 +82,7 @@ export function unseal(b64) {
 }
 
 /* ---------- rate limits ---------- */
-export async function limit(key, max, windowSec) {
-  const n = await redis('INCR', 'rl:' + key);
-  if (n === 1) await redis('EXPIRE', 'rl:' + key, windowSec);
-  return n <= max;
-}
+export const limit = (key, max, windowSec) => store.hit(key, max, windowSec);
 export const ipOf = (req) => String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
 
 /* ---------- email (Resend) ---------- */

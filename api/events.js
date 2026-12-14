@@ -4,7 +4,7 @@
 //   POST {name,budget,date,note,people:[{name,email}],pairs:[[a,b]],noSwap} -> draws, emails invites
 //   DELETE ?id=      -> organizer deletes the exchange and every match in it
 import crypto from 'node:crypto';
-import { handle, body, HttpError, pipeline, requireUser, normEmail, validEmail, ek, seal, drawNames,
+import { handle, body, HttpError, store, requireUser, normEmail, validEmail, ek, seal, drawNames,
   limit, mail, TTL } from './_lib.js';
 import { inviteMessage, loadEvent } from './_events.js';
 
@@ -29,43 +29,31 @@ function validate(b) {
   return { ev, people, pairs, noSwap: !!b.noSwap };
 }
 
-
-
-const hgetallObj = (arr) => { const o = {}; for (let i = 0; i < (arr || []).length; i += 2) o[arr[i]] = arr[i + 1]; return o; };
-
 export default handle({
   GET: async (req, res) => {
     const me = requireUser(req);
-    const [orgIds, memIds] = await pipeline([['SMEMBERS', 'org:' + ek(me)], ['SMEMBERS', 'mem:' + ek(me)]]);
-    const ids = [...new Set([...(orgIds || []), ...(memIds || [])])];
-    const raws = ids.length ? await pipeline(ids.map((id) => ['GET', 'ev:' + id])) : [];
-    const evs = Object.fromEntries(ids.map((id, i) => [id, raws[i] && JSON.parse(raws[i])]).filter(([, e]) => e));
-    const mine = (orgIds || []).filter((id) => evs[id] && evs[id].org === me);
-    const seen = mine.length ? await pipeline(mine.map((id) => ['HGETALL', 'seen:' + id])) : [];
-    const organized = mine.map((id, i) => {
-      const e = evs[id], s = hgetallObj(seen[i]);
-      return { id, name: e.name, budget: e.budget, date: e.date, note: e.note, created: e.created,
-        people: e.people.map((p) => ({ name: p.name, email: p.email, opened: !!s[ek(p.email)] })) };
-    }).sort((a, b) => b.created - a.created);
-    const joined = (memIds || []).filter((id) => evs[id] && evs[id].people.some((p) => p.email === me))
-      .map((id) => ({ id, name: evs[id].name, date: evs[id].date, created: evs[id].created })).sort((a, b) => b.created - a.created);
+    const d = (await store.listFor(ek(me))) || { organized: [], joined: [] };
+    const organized = d.organized.filter((x) => x.data.org === me).map((x) => {
+      const seen = new Set(x.seen || []), e = x.data;
+      return { id: x.id, name: e.name, budget: e.budget, date: e.date, note: e.note, created: e.created,
+        people: e.people.map((p) => ({ name: p.name, email: p.email, opened: seen.has(ek(p.email)) })) };
+    });
+    const joined = d.joined.filter((x) => x.data.people.some((p) => p.email === me))
+      .map((x) => ({ id: x.id, name: x.data.name, date: x.data.date, created: x.data.created }));
     res.json({ organized, joined });
   },
 
   POST: async (req, res) => {
     const me = requireUser(req);
-    if (!(await limit('create:' + ek(me), 10, 86400))) throw new HttpError(429, 'You’ve made a lot of draws today. Try again tomorrow.');
+    if (!(await limit('create:' + ek(me), 10, 86400))) throw new HttpError(429, 'You\u2019ve made a lot of draws today. Try again tomorrow.');
     const { ev, people, pairs, noSwap } = validate(body(req));
     const result = drawNames(people.map((p) => p.name), pairs, noSwap);
     if (typeof result === 'string') throw new HttpError(400, result);
 
     const id = crypto.randomBytes(9).toString('base64url');
     const event = { id, ...ev, org: me, created: Date.now(), people };
-    const cmds = [['SET', 'ev:' + id, JSON.stringify(event), 'EX', TTL]];
-    for (const p of people) cmds.push(['HSET', 'm:' + id, ek(p.email), seal(JSON.stringify({ g: p.name, r: result[p.name] }))]);
-    cmds.push(['EXPIRE', 'm:' + id, TTL], ['SADD', 'org:' + ek(me), id], ['EXPIRE', 'org:' + ek(me), TTL]);
-    for (const p of people) cmds.push(['SADD', 'mem:' + ek(p.email), id], ['EXPIRE', 'mem:' + ek(p.email), TTL]);
-    await pipeline(cmds);
+    const matches = people.map((p) => ({ k: ek(p.email), s: seal(JSON.stringify({ g: p.name, r: result[p.name] })) }));
+    await store.createEvent(event, ek(me), matches, TTL);
 
     let emailed = true;
     try { await mail.send(people.map((p) => inviteMessage(ev, p, id, me))); }
@@ -77,9 +65,7 @@ export default handle({
     const me = requireUser(req);
     const e = await loadEvent(req.query?.id);
     if (e.org !== me) throw new HttpError(403, 'Only the organiser can delete this exchange.');
-    const cmds = [['DEL', 'ev:' + e.id], ['DEL', 'm:' + e.id], ['DEL', 'seen:' + e.id], ['SREM', 'org:' + ek(me), e.id]];
-    for (const p of e.people) cmds.push(['SREM', 'mem:' + ek(p.email), e.id]);
-    await pipeline(cmds);
+    await store.deleteEvent(e.id);
     res.json({ ok: true });
   },
 });

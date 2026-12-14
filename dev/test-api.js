@@ -1,6 +1,6 @@
 // End-to-end API tests against the local dev server (in-memory storage, captured email).
 //   node dev/test-api.js
-import { server, outbox, store } from './server.js';
+import { server, outbox, mem } from './server.js';
 
 const PORT = 8799;
 process.env.SITE_URL = `http://localhost:${PORT}`;
@@ -85,7 +85,7 @@ const evView = ov.body.organized.find((e) => e.id === id);
 check('organiser sees people and status', evView && evView.people.length === 5 && evView.people.every((p) => p.opened === false));
 const keys = JSON.stringify(ov.body).match(/"(\w+)":/g).map((k) => k.slice(1, -2));
 check('organiser response has no match fields', !keys.some((k) => /receiver|match|giftee|^r$|^m$/i.test(k)), keys.join(','));
-check('storage holds matches only encrypted', [...(store.get('m:' + id)?.v.values() ?? [])].every((x) => !/Asha|Ben|Chen|Dev|Organiser/.test(x)));
+check('storage holds matches only encrypted', [...mem.matches].filter(([k]) => k.startsWith(id + '|')).every(([, m]) => !/Asha|Ben|Chen|Dev|Organiser/.test(m.s)));
 
 /* everyone reveals their own match */
 const got = {};
@@ -122,7 +122,7 @@ check('organiser not on list cannot reveal anyone', (await org.call('GET', '/api
 /* delete */
 check('organiser deletes exchange', (await org.call('DELETE', '/api/events?id=' + id)).status === 200);
 check('deleted exchange cannot be revealed', (await asha.call('GET', '/api/reveal?id=' + id)).status === 404);
-check('deleted exchange data removed', !store.has('ev:' + id) && !store.has('m:' + id));
+check('deleted exchange data removed', !mem.events.has(id) && ![...mem.matches.keys()].some((k) => k.startsWith(id + '|')));
 
 /* logout */
 await asha.call('POST', '/api/auth', { action: 'logout' });

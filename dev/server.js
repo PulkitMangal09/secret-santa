@@ -16,37 +16,43 @@ process.env.SITE_URL ||= `http://localhost:${PORT}`;
 
 const lib = await import(path.join(root, 'api/_lib.js'));
 
-/* in-memory Redis with the commands the api uses */
-export const store = new Map();
-const live = (k) => { const e = store.get(k); if (e && e.exp && e.exp < Date.now()) { store.delete(k); return undefined; } return e; };
-const coll = (k, Make) => { let e = live(k); if (!e) { e = { v: new Make(), exp: null }; store.set(k, e); } return e; };
-function exec([cmd, ...a]) {
-  switch (cmd.toUpperCase()) {
-    case 'GET': return live(a[0])?.v ?? null;
-    case 'SET': {
-      const [k, v, ...o] = a; const old = live(k); let exp = null;
-      for (let i = 0; i < o.length; i++) {
-        const f = o[i].toUpperCase();
-        if (f === 'EX') exp = Date.now() + Number(o[++i]) * 1000;
-        if (f === 'KEEPTTL') exp = old?.exp ?? null;
-      }
-      store.set(k, { v, exp }); return 'OK';
-    }
-    case 'DEL': return a.filter((k) => store.delete(k)).length;
-    case 'INCR': { const e = live(a[0]); const v = (e ? Number(e.v) : 0) + 1; store.set(a[0], { v: String(v), exp: e?.exp ?? null }); return v; }
-    case 'EXPIRE': { const e = live(a[0]); if (!e) return 0; e.exp = Date.now() + Number(a[1]) * 1000; return 1; }
-    case 'SADD': { const e = coll(a[0], Set); let n = 0; for (const m of a.slice(1)) if (!e.v.has(m)) { e.v.add(m); n++; } return n; }
-    case 'SREM': { const e = live(a[0]); return e ? a.slice(1).filter((m) => e.v.delete(m)).length : 0; }
-    case 'SMEMBERS': return [...(live(a[0])?.v ?? [])];
-    case 'HSET': { coll(a[0], Map).v.set(a[1], a[2]); return 1; }
-    case 'HSETNX': { const e = coll(a[0], Map); if (e.v.has(a[1])) return 0; e.v.set(a[1], a[2]); return 1; }
-    case 'HGET': return live(a[0])?.v.get(a[1]) ?? null;
-    case 'HGETALL': return [...(live(a[0])?.v ?? [])].flat();
-    default: throw new Error('dev store: unsupported ' + cmd);
-  }
-}
-lib.db.call = async (c) => exec(c);
-lib.db.many = async (cs) => cs.map(exec);
+/* in-memory stand-in for the Supabase store (same behaviour as supabase/schema.sql) */
+export const mem = { otp: new Map(), rl: new Map(), events: new Map(), matches: new Map(), members: new Set() };
+const now = () => Date.now();
+Object.assign(lib.store, {
+  hit: async (key, max, win) => {
+    let r = mem.rl.get(key);
+    if (!r || r.reset < now()) r = { count: 0, reset: now() + win * 1000 };
+    r.count++; mem.rl.set(key, r); return r.count <= max;
+  },
+  saveOtp: async (k, hash, ttl) => { mem.otp.set(k, { hash, tries: 0, exp: now() + ttl * 1000 }); },
+  checkOtp: async (k, hash, max) => {
+    const r = mem.otp.get(k);
+    if (!r || r.exp < now()) { mem.otp.delete(k); return 'expired'; }
+    if (r.tries >= max) { mem.otp.delete(k); return 'locked'; }
+    if (r.hash === hash) { mem.otp.delete(k); return 'ok'; }
+    r.tries++; return r.tries >= max ? 'wrong_last' : 'wrong';
+  },
+  createEvent: async (event, orgKey, matches, ttl) => {
+    mem.events.set(event.id, { data: JSON.parse(JSON.stringify(event)), org: orgKey, created: new Date().toISOString(), exp: now() + ttl * 1000 });
+    for (const m of matches) { mem.matches.set(event.id + '|' + m.k, { s: m.s, seen: null }); mem.members.add(m.k + '|' + event.id); }
+  },
+  getEvent: async (id) => { const e = mem.events.get(id); return e && e.exp > now() ? e.data : null; },
+  listFor: async (k) => {
+    const seenOf = (id) => [...mem.matches].filter(([key, m]) => key.startsWith(id + '|') && m.seen).map(([key]) => key.split('|')[1]);
+    return {
+      organized: [...mem.events].filter(([, e]) => e.org === k).map(([id, e]) => ({ id, data: e.data, created: e.created, seen: seenOf(id) })),
+      joined: [...mem.members].filter((x) => x.startsWith(k + '|')).map((x) => x.split('|')[1])
+        .filter((id) => mem.events.has(id)).map((id) => ({ id, data: mem.events.get(id).data, created: mem.events.get(id).created })),
+    };
+  },
+  reveal: async (id, k) => { const m = mem.matches.get(id + '|' + k); if (!m) return null; m.seen ??= now(); return m.s; },
+  deleteEvent: async (id) => {
+    mem.events.delete(id);
+    for (const key of [...mem.matches.keys()]) if (key.startsWith(id + '|')) mem.matches.delete(key);
+    for (const key of [...mem.members]) if (key.endsWith('|' + id)) mem.members.delete(key);
+  },
+});
 
 export const outbox = [];
 lib.mail.send = async (msgs) => { for (const m of msgs) { outbox.push(m); console.log(`[email captured] to ${m.to}: ${m.subject}`); } };
