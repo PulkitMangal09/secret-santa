@@ -106,13 +106,34 @@ export const mail = {
 };
 export const siteUrl = () => process.env.SITE_URL || 'https://santa.pulki.in';
 const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Festive, email-safe layout: tables and inline styles only, one hosted banner picture.
+const FONT = "'Trebuchet MS', 'Segoe UI', Arial, Helvetica, sans-serif";
+export const pill = (t) => `<span style="display:inline-block;background:#fff1cf;border:1px solid #f2b84b;color:#7a4b00;border-radius:999px;padding:6px 14px;margin:0 6px 8px 0;font-weight:bold;font-size:15px">${t}</span>`;
 export function emailHtml(title, lines, button, footer) {
-  return `<div style="font-family:Arial,Helvetica,sans-serif;color:#222;font-size:16px;line-height:1.55;max-width:520px">
-<p style="margin:0 0 14px">${escHtml(title)}</p>
+  const stripe = Array.from({ length: 30 }, (_, i) => `<td height="8" style="height:8px;line-height:8px;font-size:0;background:${i % 2 ? '#ffffff' : '#c8233c'}">&nbsp;</td>`).join('');
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#a51d33">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#a51d33" style="background:#a51d33">
+<tr><td align="center" style="padding:26px 10px 30px">
+<p style="margin:0 0 14px;font-family:${FONT};font-size:18px;letter-spacing:10px;color:#ffd6dc">&#10052; &#10053; &#10052; &#10053; &#10052;</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:#fffaf2;border-radius:22px;overflow:hidden;border:3px solid #f2b84b">
+<tr><td style="padding:0;line-height:0"><img src="${escHtml(siteUrl())}/email/banner.png" width="600" alt="Santa's sleigh and reindeer flying past the moon" style="display:block;width:100%;max-width:600px;height:auto;border:0"></td></tr>
+<tr><td style="padding:0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>${stripe}</tr></table></td></tr>
+<tr><td style="padding:28px 30px 10px;font-family:${FONT};color:#2b2320;font-size:16px;line-height:1.6">
+<h1 style="margin:0 0 14px;font-size:28px;line-height:1.25;color:#c8233c">${escHtml(title)}</h1>
 ${lines.map((l) => `<p style="margin:0 0 14px">${l}</p>`).join('\n')}
-${button ? `<p style="margin:0 0 18px"><a href="${escHtml(button.href)}" style="color:#b3203a;font-weight:bold">${escHtml(button.text)}</a><br><span style="color:#777;font-size:13px">${escHtml(button.href)}</span></p>` : ''}
-${footer ? `<p style="margin:0;color:#777;font-size:13px">${footer}</p>` : ''}
-</div>`;
+${button ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 10px"><tr><td align="center" bgcolor="#c8233c" style="background:#c8233c;border-radius:999px;border:3px solid #f2b84b">
+<a href="${escHtml(button.href)}" style="display:inline-block;padding:14px 30px;font-family:${FONT};font-size:19px;font-weight:bold;color:#ffffff;text-decoration:none">${escHtml(button.text)}</a></td></tr></table>
+<p style="margin:0 0 18px;font-size:12px;color:#8a7f78">Or open: <a href="${escHtml(button.href)}" style="color:#8a7f78">${escHtml(button.href)}</a></p>` : ''}
+</td></tr>
+<tr><td bgcolor="#0f3b2e" style="background:#0f3b2e;padding:18px 30px;font-family:${FONT};color:#e9f2ec;font-size:13px;line-height:1.6">
+<p style="margin:0 0 6px;font-size:22px;letter-spacing:4px">&#129420;&#129420;&#129420;&#128759;&#127877;</p>
+${footer ? `<p style="margin:0 0 4px">${footer}</p>` : ''}
+<p style="margin:0;color:#9fc2b2">Sent from the North Pole by <a href="${escHtml(siteUrl())}" style="color:#f2b84b">Secret Santa</a></p>
+</td></tr>
+</table>
+</td></tr></table>
+</body></html>`;
 }
 export { escHtml };
 

@@ -27,8 +27,9 @@ export default handle({
         to: email,
         subject: `${code} is your Secret Santa code`,
         text: `Your Secret Santa sign-in code is ${code}. It works for 10 minutes. If you didn't ask for it, ignore this email.`,
-        html: emailHtml('Your sign-in code', [
-          `<span style="font-size:34px;font-weight:bold;letter-spacing:6px">${code}</span>`,
+        html: emailHtml('Your sign-in code \u{1F511}', [
+          'Here\u2019s your code from the North Pole:',
+          `<span style="display:inline-block;background:#fff1cf;border:2px dashed #f2b84b;border-radius:14px;padding:12px 22px;font-size:36px;font-weight:bold;letter-spacing:8px;color:#c8233c">${code}</span>`,
           'Enter it on the Secret Santa page. It works for 10 minutes.',
           '<span style="color:#6b6360;font-size:14px">If you didn’t ask for this, you can ignore this email.</span>',
         ]),
