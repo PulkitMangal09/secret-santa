@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Secret Santa draw</title>
-<meta name="claude:search" content="A Secret Santa name draw: the organizer lists the people, blocks pairs who should not draw each other, and draws names in the browser. Each person gets a private link where a present wiggles, bursts open with golden rays and confetti, and spins through letters before landing on the name they are buying for. Festive Christmas night design with falling snow, twinkling lights, a decorated tree and a flying sleigh, like a gift exchange or Kris Kringle picker.">
+<meta name="claude:search" content="A Secret Santa name draw: the organizer lists the people with their emails, blocks pairs who should not draw each other, and the server draws names so nobody, not even the organizer, can see the pairs. Each person signs in with a one-time code sent to their email, and a present wiggles, bursts open with golden rays and confetti, and spins through letters before landing on the name they are buying for. Festive Christmas night design with falling snow, twinkling lights, a decorated tree and a flying sleigh, like a gift exchange or Kris Kringle picker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -125,8 +125,8 @@ button:active{transform:scale(.96)}
 .done{background:var(--red);color:#fff;overflow:hidden}
 .done .lead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;align-items:end;margin-bottom:20px}
 .done .lead p{max-width:60ch;margin:8px 0 0;color:#ffe6ea}
-#redraw{background:transparent;color:#fff;border-color:#ffffff90}
-#redraw:hover{background:#ffffff1f}
+#refresh{background:transparent;color:#fff;border-color:#ffffff90}
+#refresh:hover{background:#ffffff1f}
 .people{display:grid;gap:12px}
 .person{display:grid;grid-template-columns:auto minmax(80px,160px) minmax(0,1fr) auto auto;gap:10px;align-items:center;background:var(--card);color:var(--ink);border-radius:18px;padding:12px 14px;box-shadow:0 10px 24px -16px rgba(0,0,0,.6)}
 .fresh .person{animation:slide .55s cubic-bezier(.2,1.2,.4,1) both;animation-delay:calc(var(--i)*80ms + .15s)}
@@ -177,6 +177,59 @@ button:active{transform:scale(.96)}
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.facts,#rNote{opacity:1}}
 [hidden]{display:none!important}
+
+/* account bar */
+.acct{position:absolute;top:54px;right:max(5vw,16px);z-index:3;display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.28);color:#e3efe9;border-radius:999px;padding:4px 5px 4px 14px;font-size:14px;max-width:calc(100% - 32px)}
+.acct b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct .in{display:flex;gap:4px;min-width:0}
+.acct button{min-height:36px;padding:4px 12px;border-radius:999px;background:transparent;color:#fff;border-color:#ffffff70;font-size:14px;flex:none}
+@media(max-width:700px){.top .acct{position:relative;top:auto;right:auto;width:fit-content;margin:0 0 14px}}
+#reveal .acct{position:absolute}
+/* people with emails */
+.add2{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr) auto;gap:8px}
+@media(max-width:520px){.add2{grid-template-columns:minmax(0,1fr) auto}.add2 #newEmail{grid-column:1/-1;order:2}.add2 button{order:1}}
+.plist{list-style:none;margin:14px 0 4px;padding:0;display:grid;gap:8px}
+.plist li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--cb);color:var(--ct);border-radius:16px;padding:6px 4px 6px 8px}
+.plist li.new{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.plist .av{width:34px;height:34px;font-size:15px}
+.plist small,.prow small{display:block;font-weight:600;opacity:.75;overflow-wrap:anywhere;font-size:13px}
+.plist button{min-height:40px;min-width:40px;padding:0;border:0;background:none;color:inherit;opacity:.6;font-size:20px;border-radius:999px}
+.plist button:hover{opacity:1}
+.empty{border:2px dashed var(--line);border-radius:16px;padding:14px;color:var(--soft);text-align:center;margin:14px 0 0}
+.primary{background:var(--red);border-color:var(--red);color:#fff}
+.primary:hover{background:var(--redd);border-color:var(--redd)}
+button:disabled{opacity:.6;cursor:progress}
+/* sign in */
+#authModal{position:fixed;inset:0;z-index:46;display:grid;place-items:center;background:rgba(6,24,18,.72);padding:20px}
+.authcard{background:var(--card);color:var(--ink);border-radius:22px;padding:clamp(18px,3vw,26px);width:min(470px,100%);box-shadow:0 30px 60px -20px rgba(0,0,0,.6);animation:pop .35s cubic-bezier(.3,1.5,.5,1);text-align:left}
+.authcard h2{margin-bottom:8px}
+.authbox label{margin-top:4px}
+.authbox .row>input{flex:1 1 200px}
+#aCode{font:600 26px Fredoka,Nunito,sans-serif;letter-spacing:.35em;text-align:center}
+button.link{all:unset;cursor:pointer;color:var(--leaf);font-weight:800;text-decoration:underline}
+button.link:disabled{opacity:.55;cursor:default;text-decoration:none}
+button.link:focus-visible{outline:3px solid var(--gold)}
+#aErr{margin:10px 0 0}
+#revealAuth .authcard{margin:18px auto 6px}
+/* dashboard */
+#dashFlash:not(:empty){background:#fff3d6;color:#5b3d00;border-radius:16px;padding:12px 16px;margin-bottom:16px;font-weight:700}
+.exch{background:var(--card);color:var(--ink);border-radius:22px;padding:clamp(16px,2.4vw,24px);margin-bottom:16px;box-shadow:0 14px 30px -18px rgba(0,0,0,.55)}
+.exch.fresh{animation:slide .6s cubic-bezier(.2,1.2,.4,1) both}
+.exch h3{font:600 24px/1.1 Fredoka,Nunito,sans-serif;margin:0 0 4px}
+.exhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:start}
+.exacts{display:flex;flex-wrap:wrap;gap:8px}
+.meter{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:16px 0 6px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--leaf),#3fd18a);border-radius:99px;transition:width .8s}
+.prow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.pill{border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px;white-space:nowrap}
+.pill.yes{background:light-dark(#dff3e9,#123a2c);color:light-dark(#11583b,#b6ecd2)}
+.pill.no{background:light-dark(#eef1ef,#1a3a30);color:var(--soft)}
+@media(max-width:560px){.prow{grid-template-columns:auto minmax(0,1fr) auto}.prow button{grid-column:2/-1;justify-self:start}}
+.jrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+a.btn{display:inline-flex;align-items:center;min-height:46px;padding:9px 18px;border-radius:13px;background:var(--red);color:#fff;font-weight:800;text-decoration:none}
+a.btn:hover{background:var(--redd)}
+#rErr{background:#ffffff14;border-radius:16px;padding:14px;color:#ffe6ea}
+#rSwitch{margin-top:6px}
 </style>
 </head>
 <body>
@@ -185,11 +238,12 @@ button:active{transform:scale(.96)}
 <header class="band top">
  <canvas class="snow" id="snowTop" aria-hidden="true"></canvas>
  <div class="lights" aria-hidden="true"></div>
+ <div class="acct"><span class="in" hidden>Signed in as <b></b></span><button type="button">Sign in</button></div>
  <div class="wrap">
   <div class="copy">
    <span class="kicker">Gift exchange</span>
    <h1>Secret Santa <span>draw</span></h1>
-   <p>Add everyone, draw names, then send each person their own link. Each link shows only one name, so nobody sees the full list, not even you.</p>
+   <p>Add everyone with their email and draw. Each person gets an invite, signs in with a one-time code and unwraps their own match. Nobody else can see it, not even you.</p>
   </div>
   <svg class="scene" viewBox="0 0 440 380" role="img" aria-label="A decorated Christmas tree with presents, under a moonlit sky with a sleigh flying past">
    <circle cx="372" cy="62" r="46" fill="#fff6dc" opacity=".08"/>
@@ -270,19 +324,21 @@ button:active{transform:scale(.96)}
   <div class="grid">
    <section class="card" aria-labelledby="h-people">
     <h2 id="h-people"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="17" r="11" fill="#c8233c"/><rect x="12" y="3" width="6" height="5" rx="1" fill="#f4b93e"/><path d="M8 15 q7 5 14 0" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/></svg>Who's taking part</h2>
-    <p class="hint" id="sampleNote">Sample names to start with. Remove them and add your group.</p>
-    <form class="row" id="addForm">
-     <input id="newName" placeholder="Type a name and press Enter" autocomplete="off" maxlength="40" aria-label="Name">
+    <p class="hint">Each person gets an invite at this email and signs in with it to see their match.</p>
+    <form class="add2" id="addForm" novalidate>
+     <input id="newName" placeholder="Name" autocomplete="off" maxlength="40" aria-label="Name">
+     <input id="newEmail" type="email" placeholder="Email" autocomplete="off" maxlength="254" aria-label="Email">
      <button type="submit">Add</button>
     </form>
-    <ul class="chips" id="chips"></ul>
+    <p class="empty" id="emptyPeople">No one yet. Add yourself first if you're taking part, then everyone else.</p>
+    <ul class="plist" id="plist"></ul>
     <p class="hint" id="count"></p>
    </section>
 
    <section class="card" aria-labelledby="h-event">
     <h2 id="h-event"><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="4" y="12" width="22" height="15" rx="2" fill="#1f8a5f"/><rect x="2" y="8" width="26" height="6" rx="2" fill="#23a06d"/><rect x="13" y="8" width="4" height="19" fill="#f4b93e"/><path d="M15 8 C10 1 5 4 8 7 Z M15 8 C20 1 25 4 22 7 Z" fill="#f4b93e"/></svg>The exchange</h2>
     <label for="ev">Event name</label>
-    <input id="ev" maxlength="60">
+    <input id="ev" maxlength="60" placeholder="Team Secret Santa">
     <div class="two">
      <div><label for="budget">Gift budget</label><input id="budget" maxlength="24" placeholder="e.g. ₹1,000"></div>
      <div><label for="date">Exchange date</label><input id="date" type="date"></div>
@@ -311,27 +367,53 @@ button:active{transform:scale(.96)}
  </div>
 </main>
 
-<section class="band done" id="results" hidden aria-labelledby="h-done">
+<section class="band done" id="dash" hidden aria-labelledby="h-dash">
  <canvas class="snow" id="snowDone" aria-hidden="true"></canvas>
  <div class="wrap">
   <div class="lead">
    <div>
-    <h2 id="h-done">Names drawn. Now send the links.</h2>
-    <p>Send each person <b>only their own</b> link, in a private chat. A link shows one name, so don't post them all in a group.</p>
+    <h2 id="h-dash">Your exchanges</h2>
+    <p>Everyone got an email invite. You can see who has unwrapped their match, but never who got whom.</p>
    </div>
-   <button id="redraw" type="button">Draw again</button>
+   <button id="refresh" type="button">Refresh</button>
   </div>
-  <div class="people" id="people"></div>
-  <p class="tip">Nobody, including you, can see who got whom here. Each person finds out only by opening their own link.</p>
+  <div id="dashFlash" role="status"></div>
+  <div id="orgList"></div>
+  <div id="joinWrap" class="exch" hidden><h3>Exchanges you're in</h3><div id="joinList"></div></div>
  </div>
 </section>
 </div>
 
+<div id="authHome" hidden>
+ <div id="authBox" class="authbox">
+  <form id="authEmail" novalidate>
+   <label for="aEmail">Your email</label>
+   <div class="row"><input id="aEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" maxlength="254"><button class="primary" type="submit">Email me a code</button></div>
+  </form>
+  <form id="authCode" hidden novalidate>
+   <p id="aSent"></p>
+   <label for="aCode">6-digit code</label>
+   <div class="row"><input id="aCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"><button class="primary" type="submit">Verify</button></div>
+   <p class="hint" style="margin-top:10px"><button type="button" class="link" id="aResend">Send a new code</button> · <button type="button" class="link" id="aBack">Use a different email</button></p>
+  </form>
+  <p id="aErr" class="err" role="alert"></p>
+ </div>
+</div>
+
+<div id="authModal" hidden role="dialog" aria-modal="true" aria-labelledby="authT">
+ <div class="authcard">
+  <h2 id="authT"></h2>
+  <p id="authP" class="hint"></p>
+  <div id="authSlot"></div>
+  <div class="row askbtns"><button type="button" id="authCancel">Cancel</button></div>
+ </div>
+</div>
+
 <div id="ask" hidden role="alertdialog" aria-modal="true" aria-labelledby="askT" aria-describedby="askP">
  <div class="askcard">
-  <h2 id="askT">Start a brand-new draw?</h2>
-  <p id="askP">You've already drawn names. This makes a completely new draw. Links you've already sent will still show the <b>old</b> matches, so send everyone their new link.</p>
-  <div class="row askbtns"><button type="button" id="askNo">Keep current draw</button><button type="button" id="askYes">Yes, draw again</button></div>
+  <h2 id="askT"></h2>
+  <p id="askP"></p>
+  <div class="row askbtns"><button type="button" id="askNo"></button><button type="button" id="askYes"></button></div>
  </div>
 </div>
 
@@ -349,11 +431,13 @@ button:active{transform:scale(.96)}
 <main id="reveal" class="band" hidden>
  <canvas class="snow" id="snowReveal" aria-hidden="true"></canvas>
  <div class="lights" aria-hidden="true"></div>
+ <div class="acct" hidden><span class="in">Signed in as <b></b></span><button type="button">Sign out</button></div>
  <div class="wrap">
-  <span id="rEvent"></span>
+  <span id="rEvent" hidden></span>
   <h1 id="rHi"></h1>
-  <p class="who" id="rWarn">Your match is wrapped below. Check nobody is looking over your shoulder.</p>
-  <button id="box" type="button" aria-label="Unwrap your gift to see your match">
+  <p class="who" id="rWarn"></p>
+  <div id="revealAuth" hidden><div class="authcard"><div id="revealAuthSlot"></div></div></div>
+  <button id="box" type="button" hidden aria-label="Unwrap your gift to see your match">
    <svg viewBox="0 -50 320 350">
     <defs>
      <radialGradient id="rayFade" cx="50%" cy="50%" r="50%">
@@ -383,7 +467,7 @@ button:active{transform:scale(.96)}
     </g>
    </svg>
   </button>
-  <p class="tap" id="tapHint">Tap the present to unwrap</p>
+  <p class="tap" id="tapHint" hidden>Tap the present to unwrap</p>
   <div id="match">
    <p>You're buying a gift for</p>
    <p class="big" id="rName" aria-hidden="true"></p>
@@ -392,6 +476,7 @@ button:active{transform:scale(.96)}
   </div>
   <span class="sr" id="rSay" aria-live="polite"></span>
   <p id="rErr" hidden></p>
+  <button type="button" id="rSwitch" class="primary" hidden>Sign in with a different email</button>
   <p style="margin-top:24px"><a href="#" id="home">Organising your own draw? Start here</a></p>
  </div>
 </main>
@@ -400,48 +485,36 @@ button:active{transform:scale(.96)}
 
 <script>
 {
-/* logic-start */
-const ABC='abcdefghijkmnpqrstuvwxyz23456789';
-const KEY=new TextEncoder().encode('jingle-bells-ss');
-function b32(bytes){let bits=0,val=0,out='';for(const x of bytes){val=(val<<8)|x;bits+=8;while(bits>=5){out+=ABC[(val>>>(bits-5))&31];bits-=5}val&=(1<<bits)-1}if(bits>0)out+=ABC[(val<<(5-bits))&31];return out}
-function unb32(s){let bits=0,val=0;const out=[];for(const c of s){const i=ABC.indexOf(c);if(i<0)throw new Error('bad char');val=(val<<5)|i;bits+=5;if(bits>=8){out.push((val>>>(bits-8))&255);bits-=8}val&=(1<<bits)-1}return out}
-function encode(obj){const raw=new TextEncoder().encode(JSON.stringify(obj));const salt=Math.floor(Math.random()*256);const b=[salt];raw.forEach((x,i)=>b.push(x^KEY[(i+salt)%KEY.length]));return b32(b)}
-function decode(tok){const b=unb32(tok);if(b.length<3)throw new Error('short');const salt=b[0];const d=b.slice(1).map((x,i)=>x^KEY[(i+salt)%KEY.length]);return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(d)))}
-function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-// blocked: array of [a,b] pairs, blocked both ways. Returns {giver:receiver} or an error string.
-function drawNames(names,blocked,noSwap){
- const n=names.length;
- if(n<3)return 'Add at least 3 people.';
- const bad=new Set();blocked.forEach(([a,b])=>{bad.add(a+'\u0000'+b);bad.add(b+'\u0000'+a)});
- const ok=(g,r,res)=>g!==r&&!bad.has(g+'\u0000'+r)&&!(noSwap&&res[r]===g);
- for(let t=0;t<30000;t++){const p=shuffle([...names]);const res={};let good=true;
-  for(let i=0;i<n&&good;i++){if(!ok(names[i],p[i],res))good=false;else res[names[i]]=p[i]}
-  if(good)return res}
- const res={},used=new Set();let steps=0,capped=false;
- function bt(i){if(i===n)return true;if(++steps>2e6){capped=true;return false}const g=names[i];
-  for(const r of shuffle([...names])){if(!used.has(r)&&ok(g,r,res)){res[g]=r;used.add(r);if(bt(i+1))return true;used.delete(r);delete res[g]}}return false}
- if(bt(0))return res;
- return capped?'Couldn’t find a draw with these rules. Try removing a blocked pair.':'These rules make a draw impossible. Remove a blocked pair'+(noSwap?' or untick “No two people draw each other”':'')+'.';
-}
-/* logic-end */
-
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const STORE='ss-draw-v1';
-const SAMPLE={ev:'Team Secret Santa',budget:'₹1,000',date:'2026-12-24',note:'Bring your gift wrapped, with no name on it.',people:['Aarav','Diya','Kabir','Meera','Rohan','Sana'],pairs:[['Kabir','Meera']],noSwap:true,links:null,sample:true};
-let S;
-try{S=JSON.parse(localStorage.getItem(STORE))}catch(e){}
-if(!S||!Array.isArray(S.people))S=JSON.parse(JSON.stringify(SAMPLE));
-const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}};
-const local=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-const base=()=>(location.protocol==='http:'&&!local?'https:':location.protocol)+'//'+location.host+location.pathname;
-function linkFor(g,r){return base()+'#s-'+encode({g,r,e:S.ev||'',b:S.budget||'',d:S.date||'',n:S.note||''})}
-// Pairings are never kept: only each person's private link is saved.
-if(S.result){const old=S.result;delete S.result;S.links=S.people.every(p=>old[p])?Object.fromEntries(S.people.map(p=>[p,linkFor(p,old[p])])):null;save()}
-let lastAdded=new Set();
+const initial=n=>esc(([...String(n)][0]||'?').toUpperCase());
+const validEmail=e=>/^[^\s@<>,;"]{1,64}@[^\s@<>,;"]+\.[^\s@<>,;"]{2,}$/.test(e);
+const DRAFT='ss-draft-v2';
+const blank=()=>({ev:'',budget:'',date:'',note:'',people:[],pairs:[],noSwap:true});
+let D;try{D=JSON.parse(localStorage.getItem(DRAFT))}catch(e){}
+if(!D||!Array.isArray(D.people))D=blank();
+const saveDraft=()=>{try{localStorage.setItem(DRAFT,JSON.stringify(D))}catch(e){}};
+try{localStorage.removeItem('ss-draw-v1')}catch(e){} // links saved by the old version
+let me=null,lastAdded=new Set(),busy=false;
+let match=null,timers=[],revealId=null;
+const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
 
+async function api(method,path,data){
+ let r;
+ try{r=await fetch(path,{method,headers:data?{'Content-Type':'application/json'}:{},body:data?JSON.stringify(data):undefined,credentials:'same-origin'})}
+ catch(e){throw Object.assign(new Error('Can’t reach the server. Check your connection and try again.'),{status:0})}
+ let j=null;try{j=await r.json()}catch(e){}
+ if(!r.ok)throw Object.assign(new Error(j&&j.error||'Something went wrong. Try again.'),{status:r.status});
+ return j;
+}
 function fmtDate(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return '';const[y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'long',year:'numeric'})}
+async function copy(text,btn){
+ const old=btn.textContent;
+ try{await navigator.clipboard.writeText(text);btn.textContent='Copied ✓'}
+ catch(e){$('#dashFlash').textContent='Copy this link: '+text;btn.textContent='See link above'}
+ setTimeout(()=>{btn.textContent=old},1800);
+}
 
 /* ---------- motion helpers ---------- */
 function snowfall(cv,count){
@@ -481,144 +554,217 @@ function burst(){
 $('#raysSpin').innerHTML=Array.from({length:14},(_,i)=>{const a=i*Math.PI*2/14,b=a+Math.PI/14,R=168,cx=160,cy=130;
  return `<path d="M${cx} ${cy} L${(cx+R*Math.cos(a)).toFixed(1)} ${(cy+R*Math.sin(a)).toFixed(1)} L${(cx+R*Math.cos(b)).toFixed(1)} ${(cy+R*Math.sin(b)).toFixed(1)}Z" fill="url(#rayFade)"/>`}).join('');
 
-/* ---------- organizer ---------- */
-function renderSetup(){
- $('#chips').innerHTML=S.people.map((p,i)=>`<li class="c${i%3}${lastAdded.has(p)?' new':''}">${esc(p)}<button type="button" data-rm="${i}" aria-label="Remove ${esc(p)}">×</button></li>`).join('');
- lastAdded=new Set();
- $('#count').textContent=S.people.length+(S.people.length===1?' person':' people');
- $('#sampleNote').hidden=!S.sample;
- const opts=S.people.map(p=>`<option>${esc(p)}</option>`).join('');
- const a=$('#exA').value,b=$('#exB').value;
- $('#exA').innerHTML=opts;$('#exB').innerHTML=opts;
- if(S.people.includes(a))$('#exA').value=a;
- $('#exB').value=S.people.includes(b)&&b!==$('#exA').value?b:(S.people.find(p=>p!==$('#exA').value)||'');
- $('#exList').innerHTML=S.pairs.map(([x,y],i)=>`<li>${esc(x)} & ${esc(y)}<button type="button" data-rx="${i}" aria-label="Unblock ${esc(x)} and ${esc(y)}">×</button></li>`).join('');
- $('#ev').value=S.ev||'';$('#budget').value=S.budget||'';$('#date').value=S.date||'';$('#note').value=S.note||'';
- $('#noSwap').checked=!!S.noSwap;
- renderResults(false);
+
+/* ---------- sign in ---------- */
+let authDone=null,coolTimer=0;
+function mountAuth(slot,done){
+ slot.appendChild($('#authBox'));authDone=done;
+ $('#authEmail').hidden=false;$('#authCode').hidden=true;$('#aErr').textContent='';
+ setTimeout(()=>$('#aEmail').focus({preventScroll:true}),60);
 }
-function renderResults(fresh){
- const has=S.links&&S.people.every(p=>S.links[p]);
- $('#results').hidden=!has;
- if(!has)return;
- $('#people').classList.toggle('fresh',!!fresh);
- $('#people').innerHTML=S.people.map((p,i)=>`<div class="person c${i%3}" style="--i:${i}"><span class="av" aria-hidden="true">${esc([...p][0].toUpperCase())}</span><b>${esc(p)}</b><input readonly value="${esc(S.links[p])}" aria-label="Link for ${esc(p)}" data-sel><button type="button" data-copy="${i}">Copy link</button><button type="button" data-msg="${i}">Copy message</button></div>`).join('');
- save();
+function startCool(){
+ let left=30;const b=$('#aResend');clearInterval(coolTimer);
+ const t=()=>{b.disabled=left>0;b.textContent=left>0?`Send a new code (${left}s)`:'Send a new code';left--};
+ t();coolTimer=setInterval(()=>{t();if(left<0)clearInterval(coolTimer)},1000);
 }
-function invalidate(){S.links=null;S.sample=false;save();renderSetup()}
-// Anything that would change who-gets-whom asks first once names are drawn.
+async function sendCode(){
+ const email=$('#aEmail').value.trim();$('#aErr').textContent='';
+ if(!validEmail(email.toLowerCase())){$('#aErr').textContent='Enter a valid email address.';return}
+ const btn=$('#authEmail button');btn.disabled=true;
+ try{
+  await api('POST','/api/auth',{action:'send',email});
+  $('#authEmail').hidden=true;$('#authCode').hidden=false;
+  $('#aSent').innerHTML=`We sent a 6-digit code to <b>${esc(email)}</b>. It can take a minute, so check spam too.`;
+  $('#aCode').value='';$('#aCode').focus();startCool();
+ }catch(e){$('#aErr').textContent=e.message}
+ finally{btn.disabled=false}
+}
+$('#authEmail').addEventListener('submit',e=>{e.preventDefault();sendCode()});
+$('#aResend').addEventListener('click',sendCode);
+$('#aBack').addEventListener('click',()=>{$('#authCode').hidden=true;$('#authEmail').hidden=false;$('#aErr').textContent='';$('#aEmail').focus()});
+$('#aCode').addEventListener('input',()=>{const v=$('#aCode').value.replace(/\D/g,'').slice(0,6);$('#aCode').value=v;if(v.length===6)$('#authCode').requestSubmit()});
+$('#authCode').addEventListener('submit',async e=>{
+ e.preventDefault();$('#aErr').textContent='';
+ const btn=$('#authCode button[type=submit]');if(btn.disabled)return;btn.disabled=true;
+ try{
+  const r=await api('POST','/api/auth',{action:'verify',email:$('#aEmail').value.trim(),code:$('#aCode').value});
+  setMe(r.email);const cb=authDone;authDone=null;cb&&cb(r.email);
+ }catch(err){$('#aErr').textContent=err.message;$('#aCode').select()}
+ finally{btn.disabled=false}
+});
+function setMe(email){
+ me=email||null;
+ document.querySelectorAll('.acct').forEach(a=>{
+  const hero=!!a.closest('.top');
+  a.hidden=!hero&&!me;a.querySelector('.in').hidden=!me;a.querySelector('b').textContent=me||'';
+  a.querySelector('button').textContent=me?'Sign out':'Sign in';
+ });
+}
+async function logout(){try{await api('POST','/api/auth',{action:'logout'})}catch(e){}setMe(null);route()}
+document.querySelectorAll('.acct button').forEach(b=>b.addEventListener('click',()=>{
+ if(me)return logout();
+ openAuthModal('Sign in','See the exchanges you organise or are part of. We\u2019ll email you a 6-digit code.',()=>loadDash().then(()=>{if(!$('#dash').hidden)$('#dash').scrollIntoView({behavior:reduce?'auto':'smooth'})}));
+}));
+function openAuthModal(title,text,done){
+ $('#authT').textContent=title;$('#authP').textContent=text;$('#authModal').hidden=false;
+ mountAuth($('#authSlot'),email=>{$('#authModal').hidden=true;done(email)});
+}
+$('#authCancel').addEventListener('click',()=>{$('#authModal').hidden=true;authDone=null});
+$('#authModal').addEventListener('keydown',e=>{if(e.key==='Escape'){$('#authModal').hidden=true;authDone=null}});
+
+/* ---------- confirm dialog ---------- */
 let askDone=null;
-function guard(change,undo){
- if(!S.links){change();return}
+function ask(title,html,yes,no,cb){
+ $('#askT').textContent=title;$('#askP').innerHTML=html;$('#askYes').textContent=yes;$('#askNo').textContent=no;
  $('#ask').hidden=false;$('#askNo').focus();
- askDone=yes=>{$('#ask').hidden=true;askDone=null;if(yes){change();if(!S.links&&!busy)$('#msg').textContent='Old links cleared. Press Draw names for a new draw.'}else if(undo)undo()};
+ askDone=ok=>{$('#ask').hidden=true;askDone=null;if(ok)cb()};
 }
 $('#askYes').addEventListener('click',()=>askDone&&askDone(true));
 $('#askNo').addEventListener('click',()=>askDone&&askDone(false));
 $('#ask').addEventListener('keydown',e=>{if(e.key==='Escape'&&askDone)askDone(false)});
-const matchOf=link=>{try{return decode(link.split('#s-')[1]).r}catch(e){return null}};
 
-async function copy(text,btn){
- const old=btn.textContent;
- try{await navigator.clipboard.writeText(text);btn.textContent='Copied ✓';btn.classList.add('ok')}
- catch(e){const inp=btn.parentElement.querySelector('input');if(inp){inp.focus();inp.select()}btn.textContent='Select and copy'}
- setTimeout(()=>{btn.textContent=old;btn.classList.remove('ok')},1800);
+/* ---------- organiser setup (a draft kept in this browser until the draw) ---------- */
+function renderSetup(){
+ $('#plist').innerHTML=D.people.map((p,i)=>`<li class="c${i%3}${lastAdded.has(p.email)?' new':''}"><span class="av" aria-hidden="true">${initial(p.name)}</span><span><b>${esc(p.name)}</b><small>${esc(p.email)}</small></span><button type="button" data-rm="${i}" aria-label="Remove ${esc(p.name)}">×</button></li>`).join('');
+ lastAdded=new Set();
+ $('#emptyPeople').hidden=D.people.length>0;
+ $('#count').textContent=D.people.length?D.people.length+(D.people.length===1?' person':' people'):'';
+ const names=D.people.map(p=>p.name),opts=names.map(n=>`<option>${esc(n)}</option>`).join('');
+ const a=$('#exA').value,b=$('#exB').value;
+ $('#exA').innerHTML=opts;$('#exB').innerHTML=opts;
+ if(names.includes(a))$('#exA').value=a;
+ $('#exB').value=names.includes(b)&&b!==$('#exA').value?b:(names.find(n=>n!==$('#exA').value)||'');
+ $('#exList').innerHTML=D.pairs.map(([x,y],i)=>`<li>${esc(x)} & ${esc(y)}<button type="button" data-rx="${i}" aria-label="Unblock ${esc(x)} and ${esc(y)}">×</button></li>`).join('');
+ $('#ev').value=D.ev||'';$('#budget').value=D.budget||'';$('#date').value=D.date||'';$('#note').value=D.note||'';
+ $('#noSwap').checked=!!D.noSwap;
 }
-
 $('#addForm').addEventListener('submit',e=>{
  e.preventDefault();
- if(!$('#newName').value.trim())return;
- guard(addNames);
+ const name=$('#newName').value.trim().replace(/\s+/g,' '),email=$('#newEmail').value.trim().toLowerCase();
+ if(!name){$('#msg').textContent='Type the person’s name.';$('#newName').focus();return}
+ if(!validEmail(email)){$('#msg').textContent=`Add an email address for ${name}.`;$('#newEmail').focus();return}
+ if(D.people.some(p=>p.name.toLowerCase()===name.toLowerCase())){$('#msg').textContent=`${name} is already on the list. Add a surname or initial.`;return}
+ if(D.people.some(p=>p.email===email)){$('#msg').textContent=`${email} is already used. Each person needs their own email.`;return}
+ D.people.push({name,email});lastAdded=new Set([email]);saveDraft();
+ $('#newName').value='';$('#newEmail').value='';$('#msg').textContent='';
+ renderSetup();$('#newName').focus();
 });
-function addNames(){
- const names=$('#newName').value.split(',').map(s=>s.trim().replace(/\s+/g,' ')).filter(Boolean);
- const dup=[],added=new Set();
- for(const n of names){if(S.people.some(p=>p.toLowerCase()===n.toLowerCase()))dup.push(n);else{S.people.push(n);added.add(n)}}
- $('#newName').value='';
- lastAdded=added;invalidate();
- if(dup.length)$('#msg').textContent=`Already on the list: ${dup.join(', ')}. Add a surname or initial to tell them apart.`;
- $('#newName').focus();
-}
-$('#chips').addEventListener('click',e=>{
+$('#plist').addEventListener('click',e=>{
  const i=e.target.dataset.rm;if(i==null)return;
- guard(()=>{const gone=S.people.splice(+i,1)[0];S.pairs=S.pairs.filter(pr=>!pr.includes(gone));invalidate()});
+ const gone=D.people.splice(+i,1)[0];D.pairs=D.pairs.filter(pr=>!pr.includes(gone.name));saveDraft();renderSetup();
 });
 $('#addEx').addEventListener('click',()=>{
  const a=$('#exA').value,b=$('#exB').value;
  if(!a||!b||a===b){$('#msg').textContent='Pick two different people to block.';return}
- if(S.pairs.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a)))return;
- guard(()=>{S.pairs.push([a,b]);invalidate()});
+ if(D.pairs.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a)))return;
+ D.pairs.push([a,b]);saveDraft();renderSetup();
 });
-$('#exList').addEventListener('click',e=>{const i=e.target.dataset.rx;if(i==null)return;guard(()=>{S.pairs.splice(+i,1);invalidate()})});
-// Changing event details keeps the same matches: rebuild each link from the old one.
-['ev','budget','date','note'].forEach(id=>$('#'+id).addEventListener('change',()=>{
- S[id]=$('#'+id).value.trim();S.sample=false;
- if(S.links){const m=Object.fromEntries(S.people.map(p=>[p,matchOf(S.links[p])]));
-  if(S.people.every(p=>m[p])){S.links=Object.fromEntries(S.people.map(p=>[p,linkFor(p,m[p])]));renderResults(false);
-   $('#msg').innerHTML='<span class="ok-msg">Details updated. Everyone keeps the same match.</span> Links already sent show the old details, so re-send if that matters.';return}
-  S.links=null}
- save();renderSetup();
-}));
-$('#noSwap').addEventListener('change',()=>{const v=$('#noSwap').checked;guard(()=>{S.noSwap=v;invalidate()},()=>{$('#noSwap').checked=!v})});
+$('#exList').addEventListener('click',e=>{const i=e.target.dataset.rx;if(i==null)return;D.pairs.splice(+i,1);saveDraft();renderSetup()});
+['ev','budget','date','note'].forEach(id=>$('#'+id).addEventListener('input',()=>{D[id]=$('#'+id).value;saveDraft()}));
+$('#noSwap').addEventListener('change',()=>{D.noSwap=$('#noSwap').checked;saveDraft()});
 
-let busy=false;
-function doDraw(){
+$('#drawBtn').addEventListener('click',()=>{
  if(busy)return;
- const r=drawNames(S.people,S.pairs,S.noSwap);
- if(typeof r==='string'){$('#msg').innerHTML=`<span class="err">${esc(r)}</span>`;return}
- S.links=Object.fromEntries(S.people.map(p=>[p,linkFor(p,r[p])]));S.sample=false;
- $('#msg').textContent='';
- const finish=()=>{
-  $('#shuffle').hidden=true;busy=false;
-  renderResults(true);
-  $('#results').scrollIntoView({behavior:reduce?'auto':'smooth'});
+ if(D.people.length<3){$('#msg').innerHTML='<span class="err">Add at least 3 people, each with their email.</span>';return}
+ const go=()=>ask('Ready to draw names?',`Everyone on the list gets an email invite to unwrap their match. Matches are <b>locked</b> once drawn, and nobody can see them, not even you.`,'Draw and send invites','Not yet',create);
+ if(me)go();
+ else openAuthModal('Sign in to draw','We’ll email you a 6-digit code. You’ll manage this exchange from this email.',go);
+});
+async function create(){
+ busy=true;$('#msg').textContent='';
+ let spin=0;
+ if(!reduce){
+  $('#shuffle').hidden=false;let k=0;const names=D.people.map(p=>p.name).sort(()=>Math.random()-.5);
+  spin=setInterval(()=>{$('#shName').textContent=names[k++%names.length]},95);
+ }
+ const pause=new Promise(r=>setTimeout(r,reduce?0:1600));
+ try{
+  const [r]=await Promise.all([api('POST','/api/events',{name:D.ev,budget:D.budget,date:D.date,note:D.note,people:D.people,pairs:D.pairs,noSwap:D.noSwap}),pause]);
+  D=blank();saveDraft();renderSetup();
+  await loadDash(r.id,r.emailed?'':'The names are drawn, but the invite emails didn’t go out. Use “Resend invite” for each person.');
+  $('#dash').scrollIntoView({behavior:reduce?'auto':'smooth'});
   setTimeout(()=>confetti(innerWidth/2,innerHeight*.35),reduce?0:450);
- };
- if(reduce){finish();return}
- busy=true;$('#shuffle').hidden=false;
- let k=0;const names=shuffle([...S.people]);
- const spin=setInterval(()=>{$('#shName').textContent=names[k++%names.length]},95);
- setTimeout(()=>{clearInterval(spin);finish()},1500);
+ }catch(e){
+  await pause;
+  if(e.status===401)setMe(null);
+  $('#msg').innerHTML=`<span class="err">${esc(e.message)}</span>`;
+ }finally{clearInterval(spin);$('#shuffle').hidden=true;busy=false}
 }
-const drawAgain=()=>{if(busy)return;if(!S.links){doDraw();return}guard(()=>{S.links=null;doDraw()})};
-$('#drawBtn').addEventListener('click',drawAgain);
-$('#redraw').addEventListener('click',drawAgain);
 
-$('#people').addEventListener('click',e=>{
- if(e.target.dataset.sel!=null){e.target.select();return}
- const c=e.target.dataset.copy,m=e.target.dataset.msg;
- if(c!=null){const p=S.people[+c];copy(S.links[p],e.target)}
- if(m!=null){const p=S.people[+m];
-  const bits=[S.budget&&`Budget: ${S.budget}`,S.date&&`Exchange: ${fmtDate(S.date)}`].filter(Boolean).join('. ');
-  copy(`Hi ${p}! Your Secret Santa match${S.ev?' for '+S.ev:''} is ready. Open this link when no one's looking, and keep it to yourself:\n${S.links[p]}${bits?'\n'+bits+'.':''}`,e.target)}
+/* ---------- organiser dashboard: status only, never matches ---------- */
+async function loadDash(freshId,flash){
+ if(!me){$('#dash').hidden=true;return}
+ let d;
+ try{d=await api('GET','/api/events')}
+ catch(e){if(e.status===401)setMe(null);$('#dash').hidden=true;return}
+ const {organized,joined}=d;
+ $('#dash').hidden=!organized.length&&!joined.length;
+ $('#dashFlash').textContent=flash||'';
+ $('#orgList').innerHTML=organized.map(e=>{
+  const n=e.people.filter(p=>p.opened).length,t=e.people.length;
+  return `<article class="exch${e.id===freshId?' fresh':''}" data-id="${esc(e.id)}">
+  <div class="exhead"><div><h3>${esc(e.name)}</h3><p class="hint">${[e.budget&&'Budget '+esc(e.budget),e.date&&esc(fmtDate(e.date)),t+' people'].filter(Boolean).join(' · ')}</p></div>
+  <div class="exacts"><button type="button" data-act="copy">Copy group link</button><button type="button" data-act="del">Delete</button></div></div>
+  <div class="meter" role="img" aria-label="${n} of ${t} have unwrapped"><i style="width:${Math.round(n/t*100)}%"></i></div>
+  <p class="hint"><b>${n} of ${t}</b> have unwrapped their match. The group link is safe to share: each person only sees their own match after signing in.</p>
+  ${e.people.map((p,i)=>`<div class="prow"><span class="av c${i%3}" aria-hidden="true">${initial(p.name)}</span><span><b>${esc(p.name)}</b><small>${esc(p.email)}</small></span><span class="pill ${p.opened?'yes':'no'}">${p.opened?'Unwrapped':'Invited'}</span><button type="button" data-act="resend" data-email="${esc(p.email)}">Resend invite</button></div>`).join('')}
+  </article>`}).join('');
+ $('#joinWrap').hidden=!joined.length;
+ $('#joinList').innerHTML=joined.map(j=>`<div class="jrow"><span><b>${esc(j.name)}</b>${j.date?`<small class="hint"> · ${esc(fmtDate(j.date))}</small>`:''}</span><a class="btn" href="#e-${esc(j.id)}">Unwrap my match</a></div>`).join('');
+}
+$('#refresh').addEventListener('click',()=>loadDash());
+$('#orgList').addEventListener('click',async e=>{
+ const btn=e.target.closest('button[data-act]');if(!btn)return;
+ const id=btn.closest('.exch').dataset.id,act=btn.dataset.act;
+ if(act==='copy')copy(`${location.origin}${location.pathname}#e-${id}`,btn);
+ if(act==='resend'){
+  btn.disabled=true;
+  try{await api('POST','/api/invite',{id,email:btn.dataset.email});btn.textContent='Sent ✓'}
+  catch(err){$('#dashFlash').textContent=err.message;btn.disabled=false}
+ }
+ if(act==='del')ask('Delete this exchange?','Everyone’s matches are deleted for good and their invite links stop working. This can’t be undone.','Delete exchange','Keep it',async()=>{
+  try{await api('DELETE','/api/events?id='+encodeURIComponent(id));loadDash()}catch(err){$('#dashFlash').textContent=err.message}
+ });
 });
 
 /* ---------- participant reveal ---------- */
-let match=null,timers=[];
-const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
-function route(){
- timers.forEach(clearTimeout);timers=[];
- const h=location.hash.slice(1);
- if(h.startsWith('s-')){
-  $('#setup').hidden=true;$('#reveal').hidden=false;
-  $('#reveal').classList.remove('open','shaking');
-  $('#rName').classList.remove('landed');$('#rName').textContent='';$('#rSay').textContent='';
-  let d;try{d=decode(h.slice(2).toLowerCase());if(!d||typeof d.g!=='string'||typeof d.r!=='string')throw 0}catch(e){d=null}
-  match=d;
-  $('#box').hidden=!d;$('#tapHint').hidden=!d;$('#rWarn').hidden=!d;
-  if(!d){$('#rHi').textContent='This link looks broken';$('#rEvent').hidden=true;$('#rErr').hidden=false;$('#rErr').textContent='Ask your organiser to copy your link again. Part of it may have been cut off.';return}
-  $('#rErr').hidden=true;$('#rEvent').hidden=false;
-  $('#rEvent').textContent=d.e||'Secret Santa';
-  $('#rHi').textContent=`Hi ${d.g}!`;
-  $('#tapHint').textContent='Tap the present to unwrap';
-  $('#rFacts').innerHTML=[d.b&&`Budget: ${esc(d.b)}`,d.d&&esc(fmtDate(d.d))].filter(Boolean).map(t=>`<span>${t}</span>`).join('');
-  $('#rNote').textContent=d.n||'';
-  document.title=(d.e||'Secret Santa')+': your match';
+function resetReveal(){
+ timers.forEach(clearTimeout);timers=[];match=null;
+ const rv=$('#reveal');rv.classList.remove('open','shaking');
+ $('#rName').classList.remove('landed');$('#rName').textContent='';$('#rSay').textContent='';
+ ['#box','#tapHint','#rErr','#rSwitch','#revealAuth','#rEvent'].forEach(s=>$(s).hidden=true);
+ $('#rWarn').hidden=false;
+}
+function showReveal(id){
+ revealId=id;$('#setup').hidden=true;$('#reveal').hidden=false;resetReveal();
+ document.title='Unwrap your Secret Santa match';
+ $('#rHi').textContent='Your match is waiting';
+ $('#rWarn').textContent='Sign in with the email address your organiser used. We’ll send you a 6-digit code.';
+ if(!me){$('#revealAuth').hidden=false;mountAuth($('#revealAuthSlot'),()=>{$('#revealAuth').hidden=true;loadMatch(id)});return}
+ loadMatch(id);
+}
+async function loadMatch(id){
+ $('#rWarn').textContent='Finding your present…';
+ try{
+  const d=await api('GET','/api/reveal?id='+encodeURIComponent(id));
+  if(id!==revealId)return;
+  match={g:d.giver,r:d.receiver};
+  $('#rEvent').hidden=false;$('#rEvent').textContent=d.event.name||'Secret Santa';
+  $('#rHi').textContent=`Hi ${d.giver}!`;
+  $('#rWarn').textContent='Your match is wrapped below. Check nobody is looking over your shoulder.';
+  $('#rFacts').innerHTML=[d.event.budget&&`Budget: ${esc(d.event.budget)}`,d.event.date&&esc(fmtDate(d.event.date))].filter(Boolean).map(t=>`<span>${t}</span>`).join('');
+  $('#rNote').textContent=d.event.note||'';
+  $('#box').hidden=false;$('#tapHint').hidden=false;$('#tapHint').textContent='Tap the present to unwrap';
   $('#box').setAttribute('aria-label','Unwrap your gift to see your match');
- }else{
-  $('#setup').hidden=false;$('#reveal').hidden=true;document.title='Secret Santa draw';renderSetup();
+  document.title=(d.event.name||'Secret Santa')+': your match';
+ }catch(e){
+  if(id!==revealId)return;
+  if(e.status===401){setMe(null);showReveal(id);return}
+  $('#rHi').textContent=e.status===403?'Wrong email for this exchange':'Can’t open this exchange';
+  $('#rWarn').hidden=true;$('#rErr').hidden=false;$('#rErr').textContent=e.message;$('#rSwitch').hidden=e.status!==403;
  }
 }
+$('#rSwitch').addEventListener('click',logout);
 function scramble(el,text,done){
  const chars=[...text],A='ABCDEFGHIJKLMNOPRSTUVWYZ';
  let t=0,fixed=0;
@@ -651,12 +797,27 @@ $('#box').addEventListener('click',()=>{
  },950);
 });
 $('#home').addEventListener('click',e=>{e.preventDefault();location.hash='';route()});
+
+function route(){
+ const h=location.hash.slice(1);
+ if(h.startsWith('e-'))return showReveal(h.slice(2));
+ if(h.startsWith('s-')){
+  revealId=null;$('#setup').hidden=true;$('#reveal').hidden=false;resetReveal();
+  $('#rHi').textContent='This link has expired';$('#rWarn').hidden=true;
+  $('#rErr').hidden=false;$('#rErr').textContent='It’s from an older version of this site. Ask your organiser to send you a new invite.';
+  return;
+ }
+ revealId=null;resetReveal();
+ $('#setup').hidden=false;$('#reveal').hidden=true;document.title='Secret Santa draw';
+ if($('#authBox').closest('#revealAuthSlot'))$('#authHome').appendChild($('#authBox'));
+ renderSetup();loadDash();
+}
 window.addEventListener('hashchange',route);
 
-route();
 snowfall($('#snowTop'),90);snowfall($('#snowDone'),60);snowfall($('#snowReveal'),110);
 const lightsAll=[...document.querySelectorAll('.lights')];
 const lightsSizer=new ResizeObserver(()=>lightsAll.forEach(stringLights));lightsAll.forEach(el=>lightsSizer.observe(el));
+api('GET','/api/auth').then(r=>setMe(r.email),()=>setMe(null)).finally(route);
 }
 </script>
 </body>
