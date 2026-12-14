@@ -70,13 +70,16 @@ check('duplicate email rejected', (await org.call('POST', '/api/events', { name:
 check('too few people rejected', (await org.call('POST', '/api/events', { name: 'X', people: people.slice(0, 2) })).status === 400);
 const impossible = await org.call('POST', '/api/events', { name: 'X', people: people.slice(0, 3), pairs: [['Organiser', 'Asha']], noSwap: true });
 check('impossible rules rejected with message', impossible.status === 400 && /impossible/.test(impossible.body.error));
+check('text budget rejected', (await org.call('POST', '/api/events', { name: 'X', budget: 'ee', people })).status === 400);
+check('budget with symbols rejected', (await org.call('POST', '/api/events', { name: 'X', budget: '₹1,000', people })).status === 400);
 const before = outbox.length;
-const made = await org.call('POST', '/api/events', { name: 'Office <b>party</b>', budget: '₹1,000', date: '2026-12-24', note: 'Wrap it!', people, pairs: [['Asha', 'Ben']], noSwap: true });
+const made = await org.call('POST', '/api/events', { name: 'Office <b>party</b>', budget: '100000', currency: '₹', date: '2026-12-24', note: 'Wrap it!', people, pairs: [['Asha', 'Ben']], noSwap: true });
 const id = made.body?.id;
 check('exchange created and drawn', made.status === 201 && /^[A-Za-z0-9_-]{12}$/.test(id) && made.body.emailed === true, JSON.stringify(made.body));
 const invites = outbox.slice(before);
 check('one invite email per person, with the exchange link', invites.length === 5 && invites.every((m) => m.html.includes(`#e-${id}`)));
 check('invite emails contain no match', invites.every((m) => !/buying a gift for|receiver/i.test(m.text)));
+check('budget formatted the Indian way', (await org.call('GET', '/api/events')).body.organized[0].budget === '₹1,00,000');
 check('organiser name in email is escaped', invites.every((m) => !m.html.includes('<b>party</b>') || m.html.includes('&lt;b&gt;party')));
 
 /* organiser view never contains matches */

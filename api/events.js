@@ -11,7 +11,11 @@ import { inviteMessage, loadEvent } from './_events.js';
 const clean = (s, max) => String(s ?? '').trim().replace(/\s+/g, ' ').slice(0, max);
 
 function validate(b) {
-  const ev = { name: clean(b.name, 60) || 'Secret Santa', budget: clean(b.budget, 24), date: clean(b.date, 10), note: clean(b.note, 140) };
+  const amount = String(b.budget ?? '').trim();
+  if (amount && !/^\d{1,7}$/.test(amount)) throw new HttpError(400, 'The gift budget must be a whole number, like 1000.');
+  const cur = ['\u20b9', '$', '\u20ac', '\u00a3'].includes(b.currency) ? b.currency : '\u20b9';
+  const budget = amount && Number(amount) > 0 ? cur + Number(amount).toLocaleString(cur === '\u20b9' ? 'en-IN' : 'en-US') : '';
+  const ev = { name: clean(b.name, 60) || 'Secret Santa', budget, date: clean(b.date, 10), note: clean(b.note, 140) };
   if (ev.date && !/^\d{4}-\d{2}-\d{2}$/.test(ev.date)) throw new HttpError(400, 'The exchange date doesn’t look right.');
   const people = Array.isArray(b.people) ? b.people.map((p) => ({ name: clean(p?.name, 40), email: normEmail(p?.email) })) : [];
   if (people.length < 3) throw new HttpError(400, 'Add at least 3 people.');

@@ -230,6 +230,7 @@ a.btn{display:inline-flex;align-items:center;min-height:46px;padding:9px 18px;bo
 a.btn:hover{background:var(--redd)}
 #rErr{background:#ffffff14;border-radius:16px;padding:14px;color:#ffe6ea}
 #rSwitch{margin-top:6px}
+.money{display:flex;gap:6px}.money select{flex:0 0 auto;width:auto;min-width:58px;padding-left:10px;padding-right:6px}.money input{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -340,7 +341,7 @@ a.btn:hover{background:var(--redd)}
     <label for="ev">Event name</label>
     <input id="ev" maxlength="60" placeholder="Team Secret Santa">
     <div class="two">
-     <div><label for="budget">Gift budget</label><input id="budget" maxlength="24" placeholder="e.g. ₹1,000"></div>
+     <div><label for="budget">Gift budget</label><div class="money"><select id="cur" aria-label="Currency"><option>₹</option><option>$</option><option>€</option><option>£</option></select><input id="budget" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="1000"></div></div>
      <div><label for="date">Exchange date</label><input id="date" type="date"></div>
     </div>
     <label for="note">Note for everyone <span class="hint">(optional)</span></label>
@@ -491,7 +492,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const initial=n=>esc(([...String(n)][0]||'?').toUpperCase());
 const validEmail=e=>/^[^\s@<>,;"]{1,64}@[^\s@<>,;"]+\.[^\s@<>,;"]{2,}$/.test(e);
 const DRAFT='ss-draft-v2';
-const blank=()=>({ev:'',budget:'',date:'',note:'',people:[],pairs:[],noSwap:true});
+const blank=()=>({ev:'',budget:'',cur:'₹',date:'',note:'',people:[],pairs:[],noSwap:true});
 let D;try{D=JSON.parse(localStorage.getItem(DRAFT))}catch(e){}
 if(!D||!Array.isArray(D.people))D=blank();
 const saveDraft=()=>{try{localStorage.setItem(DRAFT,JSON.stringify(D))}catch(e){}};
@@ -635,7 +636,7 @@ function renderSetup(){
  if(names.includes(a))$('#exA').value=a;
  $('#exB').value=names.includes(b)&&b!==$('#exA').value?b:(names.find(n=>n!==$('#exA').value)||'');
  $('#exList').innerHTML=D.pairs.map(([x,y],i)=>`<li>${esc(x)} & ${esc(y)}<button type="button" data-rx="${i}" aria-label="Unblock ${esc(x)} and ${esc(y)}">×</button></li>`).join('');
- $('#ev').value=D.ev||'';$('#budget').value=D.budget||'';$('#date').value=D.date||'';$('#note').value=D.note||'';
+ $('#ev').value=D.ev||'';D.budget=String(D.budget||'').replace(/\D/g,'').slice(0,7);$('#budget').value=D.budget;$('#cur').value=D.cur||'₹';$('#date').value=D.date||'';$('#note').value=D.note||'';
  $('#noSwap').checked=!!D.noSwap;
 }
 $('#addForm').addEventListener('submit',e=>{
@@ -660,7 +661,9 @@ $('#addEx').addEventListener('click',()=>{
  D.pairs.push([a,b]);saveDraft();renderSetup();
 });
 $('#exList').addEventListener('click',e=>{const i=e.target.dataset.rx;if(i==null)return;D.pairs.splice(+i,1);saveDraft();renderSetup()});
-['ev','budget','date','note'].forEach(id=>$('#'+id).addEventListener('input',()=>{D[id]=$('#'+id).value;saveDraft()}));
+['ev','date','note'].forEach(id=>$('#'+id).addEventListener('input',()=>{D[id]=$('#'+id).value;saveDraft()}));
+$('#budget').addEventListener('input',e=>{const v=e.target.value.replace(/\D/g,'').slice(0,7);if(v!==e.target.value)e.target.value=v;D.budget=v;saveDraft()});
+$('#cur').addEventListener('change',e=>{D.cur=e.target.value;saveDraft()});
 $('#noSwap').addEventListener('change',()=>{D.noSwap=$('#noSwap').checked;saveDraft()});
 
 $('#drawBtn').addEventListener('click',()=>{
@@ -679,7 +682,7 @@ async function create(){
  }
  const pause=new Promise(r=>setTimeout(r,reduce?0:1600));
  try{
-  const [r]=await Promise.all([api('POST','/api/events',{name:D.ev,budget:D.budget,date:D.date,note:D.note,people:D.people,pairs:D.pairs,noSwap:D.noSwap}),pause]);
+  const [r]=await Promise.all([api('POST','/api/events',{name:D.ev,budget:D.budget,currency:D.cur||'₹',date:D.date,note:D.note,people:D.people,pairs:D.pairs,noSwap:D.noSwap}),pause]);
   D=blank();saveDraft();renderSetup();
   await loadDash(r.id,r.emailed?'':'The names are drawn, but the invite emails didn’t go out. Use “Resend invite” for each person.');
   $('#dash').scrollIntoView({behavior:reduce?'auto':'smooth'});
