@@ -72,9 +72,6 @@ button.ghost{background:transparent}
 .person input{font-size:14px;color:var(--soft);min-height:40px}
 @media(max-width:600px){.person{grid-template-columns:minmax(0,1fr) auto auto}.person input{grid-column:1/-1;order:3}}
 .ok{color:var(--pine);font-weight:800}
-details{margin-top:14px}
-summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
-.pairs{columns:2 220px;padding-left:20px;margin:6px 0}
 /* reveal */
 #reveal{background:var(--red);color:var(--snow);min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center}
 #reveal .wrap{max-width:560px;width:100%}
@@ -202,10 +199,6 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
   </div>
   <div class="card">
    <div class="people" id="people"></div>
-   <details>
-    <summary>Show all pairings (spoils the surprise for you)</summary>
-    <ol class="pairs" id="pairs"></ol>
-   </details>
   </div>
  </div>
 </section>
@@ -284,14 +277,15 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const SITE='';
 const framed=(()=>{try{return window.top!==window}catch(e){return true}})();
 const STORE='ss-draw-v1';
-const SAMPLE={ev:'Team Secret Santa',budget:'₹1,000',date:'2026-12-24',note:'Bring your gift wrapped, with no name on it.',people:['Aarav','Diya','Kabir','Meera','Rohan','Sana'],pairs:[['Kabir','Meera']],noSwap:true,result:null,base:'',sample:true};
+const SAMPLE={ev:'Team Secret Santa',budget:'₹1,000',date:'2026-12-24',note:'Bring your gift wrapped, with no name on it.',people:['Aarav','Diya','Kabir','Meera','Rohan','Sana'],pairs:[['Kabir','Meera']],noSwap:true,links:null,sample:true};
 let S;
 try{S=JSON.parse(localStorage.getItem(STORE))}catch(e){}
 if(!S||!Array.isArray(S.people))S=JSON.parse(JSON.stringify(SAMPLE));
-S.links=null; // rebuild with the current https address; older links still open
 const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}};
 const local=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 const defaultBase=()=>(framed&&SITE)?SITE:(location.protocol==='http:'&&!local?'https:':location.protocol)+'//'+location.host+location.pathname;
+// Pairings are never kept: only each person's private link is saved.
+if(S.result){const old=S.result;delete S.result;S.links=S.people.every(p=>old[p])?Object.fromEntries(S.people.map(p=>[p,linkFor(p,old[p])])):null;save()}
 
 function fmtDate(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return '';const[y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'long',year:'numeric'})}
 
@@ -310,23 +304,19 @@ function renderSetup(){
  renderResults();
 }
 
-function linkFor(g){
- const r=S.result[g];
+function linkFor(g,r){
  const tok=encode({g,r,e:S.ev||'',b:S.budget||'',d:S.date||'',n:S.note||''});
  return defaultBase()+'#s-'+tok;
 }
 function renderResults(){
- const has=S.result&&S.people.every(p=>S.result[p]);
+ const has=S.links&&S.people.every(p=>S.links[p]);
  $('#results').hidden=!has;
  if(!has)return;
- if(!S.links)S.links={};
  $('#people').innerHTML=S.people.map((p,i)=>{
-  if(!S.links[p])S.links[p]=linkFor(p);
   return `<div class="person"><b>${esc(p)}</b><input readonly value="${esc(S.links[p])}" aria-label="Link for ${esc(p)}" data-sel><button type="button" data-copy="${i}">Copy link</button><button type="button" data-msg="${i}">Copy message</button></div>`}).join('');
- $('#pairs').innerHTML=S.people.map(p=>`<li>${esc(p)} → ${esc(S.result[p])}</li>`).join('');
  save();
 }
-function invalidate(){if(S.result){S.result=null;S.links=null;$('#msg').textContent='Changes made. Draw again to make new links.'}S.sample=false;save();renderSetup()}
+function invalidate(){if(S.links){S.links=null;$('#msg').textContent='Changes made. Draw again to make new links.'}S.sample=false;save();renderSetup()}
 
 async function copy(text,btn){
  const old=btn.textContent;
@@ -358,13 +348,13 @@ $('#addEx').addEventListener('click',()=>{
  S.pairs.push([a,b]);invalidate();
 });
 $('#exList').addEventListener('click',e=>{const i=e.target.dataset.rx;if(i==null)return;S.pairs.splice(+i,1);invalidate()});
-['ev','budget','date','note'].forEach(id=>$('#'+id).addEventListener('change',()=>{S[id]=$('#'+id).value.trim();S.links=null;S.sample=false;save();renderResults()}));
+['ev','budget','date','note'].forEach(id=>$('#'+id).addEventListener('change',()=>{S[id]=$('#'+id).value.trim();invalidate()}));
 $('#noSwap').addEventListener('change',()=>{S.noSwap=$('#noSwap').checked;invalidate()});
 
 function doDraw(){
  const r=drawNames(S.people,S.pairs,S.noSwap);
  if(typeof r==='string'){$('#msg').innerHTML=`<span class="err">${esc(r)}</span>`;return}
- S.result=r;S.links=null;S.sample=false;
+ S.links=Object.fromEntries(S.people.map(p=>[p,linkFor(p,r[p])]));S.sample=false;
  $('#msg').textContent='';
  renderResults();
  $('#results').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
