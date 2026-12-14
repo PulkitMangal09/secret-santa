@@ -86,11 +86,12 @@ footer button{background:var(--gold);border-color:var(--gold);color:#3a2300}
 #reveal .wrap{max-width:560px;width:100%}
 #reveal h1{margin:8px 0 10px}
 #reveal .who{font-size:19px;opacity:.95}
-#box{all:unset;cursor:pointer;display:block;width:min(320px,80vw);margin:18px auto 6px;border-radius:20px}
+#box{all:unset;cursor:pointer;display:block;width:min(320px,80vw);margin:4px auto 6px;border-radius:20px}
 #box:focus-visible{outline:3px solid var(--gold);outline-offset:6px}
-#box svg{width:100%;display:block;overflow:visible}
-#lid{transition:transform .9s cubic-bezier(.3,1.6,.5,1);transform-box:view-box;transform-origin:50% 40%}
-.open #lid{transform:translate(70px,-120px) rotate(24deg)}
+#box svg{width:100%;display:block}
+#lid{transition:transform .9s cubic-bezier(.3,1.5,.5,1);transform-box:fill-box;transform-origin:50% 50%}
+.open #lid{transform:translateY(-78px) rotate(-7deg)}
+.open #rWarn{visibility:hidden}
 #tag{transition:transform .8s .25s ease,opacity .5s .25s;transform:translateY(40px);opacity:0}
 .open #tag{transform:none;opacity:1}
 .tap{font-weight:700;opacity:.9}
@@ -244,7 +245,7 @@ footer button{background:var(--gold);border-color:var(--gold);color:#3a2300}
   <h1 id="rHi"></h1>
   <p class="who" id="rWarn">Your match is wrapped below. Check nobody is looking over your shoulder.</p>
   <button id="box" type="button" aria-label="Unwrap your gift to see your match">
-   <svg viewBox="0 0 320 300">
+   <svg viewBox="0 -50 320 350">
     <ellipse cx="160" cy="282" rx="130" ry="12" fill="#000" opacity=".18"/>
     <g id="tag">
      <rect x="96" y="70" width="128" height="74" rx="10" fill="#fffaf4"/>
