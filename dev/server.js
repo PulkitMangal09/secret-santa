@@ -47,6 +47,26 @@ Object.assign(lib.store, {
     };
   },
   reveal: async (id, k) => { const m = mem.matches.get(id + '|' + k); if (!m) return null; m.seen ??= now(); return m.s; },
+  getMatch: async (id, k) => mem.matches.get(id + '|' + k)?.s ?? null,
+  markReady: async (id, k, token) => { const m = mem.matches.get(id + '|' + k); if (!m || m.ready) return false; m.ready = new Date().toISOString(); m.token = token; return true; },
+  unmarkReady: async (id, k) => { const m = mem.matches.get(id + '|' + k); if (m) { m.ready = null; m.token = null; } },
+  matchStatus: async (id, k) => {
+    const all = [...mem.matches].filter(([key]) => key.startsWith(id + '|')).map(([, m]) => m);
+    return { ready_at: mem.matches.get(id + '|' + k)?.ready ?? null, ready: all.filter((m) => m.ready).length, total: all.length };
+  },
+  giftByToken: async (token) => {
+    for (const [key, m] of mem.matches) {
+      const id = key.split('|')[0], e = mem.events.get(id);
+      if (m.token === token && e && e.exp > now()) return { event_id: id, sealed: m.s, thanked_at: m.thanked ?? null };
+    }
+    return null;
+  },
+  setThanked: async (token, on) => {
+    for (const m of mem.matches.values()) if (m.token === token) {
+      if (!!m.thanked === on) return false; m.thanked = on ? new Date().toISOString() : null; return true;
+    }
+    return false;
+  },
   deleteEvent: async (id) => {
     mem.events.delete(id);
     for (const key of [...mem.matches.keys()]) if (key.startsWith(id + '|')) mem.matches.delete(key);
@@ -77,8 +97,9 @@ export const server = http.createServer(async (req, res) => {
     const m = [...outbox].reverse().find((x) => x.to === url.searchParams.get('to'));
     res.setHeader('Content-Type', 'application/json'); return res.end(JSON.stringify(m || null));
   }
-  if (url.pathname === '/' || url.pathname === '/index.html') {
-    res.setHeader('Content-Type', 'text/html; charset=utf-8'); return res.end(fs.readFileSync(path.join(root, 'index.html')));
+  if (url.pathname === '/' || url.pathname === '/index.html' || url.pathname === '/gift.html') {
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    return res.end(fs.readFileSync(path.join(root, url.pathname === '/gift.html' ? 'gift.html' : 'index.html')));
   }
   res.statusCode = 404; res.end('Not found');
 });

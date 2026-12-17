@@ -59,6 +59,11 @@ export function requireUser(req) {
   return e;
 }
 
+/* ---------- "gift ready" links: only an HMAC of the secret is stored ---------- */
+export const newGiftToken = () => crypto.randomBytes(18).toString('base64url');
+export const giftTokenHash = (t) => mac('gift:' + t);
+export const validGiftToken = (t) => /^[A-Za-z0-9_-]{24}$/.test(String(t || ''));
+
 /* ---------- one-time codes ---------- */
 export const otpHash = (email, code) => mac('otp:' + email + ':' + code);
 

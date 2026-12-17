@@ -96,7 +96,7 @@ for (const p of people) {
   const c = p.email === 'organiser@test.dev' ? org : await signIn(p.email);
   const r = await c.call('GET', '/api/reveal?id=' + id);
   if (r.status === 200) got[r.body.giver] = r.body.receiver;
-  check(`${p.name} sees only their own match`, r.status === 200 && r.body.giver === p.name && Object.keys(r.body).join() === 'event,giver,receiver');
+  check(`${p.name} sees only their own match`, r.status === 200 && r.body.giver === p.name && Object.keys(r.body).join() === 'event,giver,receiver,ready');
 }
 const recv = Object.values(got);
 check('draw is valid: everyone gives once, receives once, nobody self', new Set(recv).size === 5 && Object.entries(got).every(([g, r]) => g !== r));
@@ -121,6 +121,52 @@ check('malformed id gives 404', (await asha.call('GET', '/api/reveal?id=../../x'
 /* organiser who is not a participant */
 const solo = await org.call('POST', '/api/events', { name: 'Kids', people: people.slice(1) });
 check('organiser not on list cannot reveal anyone', (await org.call('GET', '/api/reveal?id=' + solo.body.id)).status === 403);
+
+/* "gift ready" chain */
+{
+  const nameToEmail = (n) => people.find((p) => p.name === n).email;
+  const ashaR = await asha.call('GET', '/api/reveal?id=' + id);
+  check('reveal starts with nobody ready', ashaR.body.ready && ashaR.body.ready.at === null && ashaR.body.ready.count === 0 && ashaR.body.ready.total === 5, JSON.stringify(ashaR.body.ready));
+  const giftee = ashaR.body.receiver, gifteeEmail = nameToEmail(giftee);
+  check('signed-out ready rejected', (await client().call('POST', '/api/ready', { id })).status === 401);
+  check('outsider cannot mark ready', (await outsider.call('POST', '/api/ready', { id })).status === 403);
+  const n0 = outbox.length;
+  const rd = await asha.call('POST', '/api/ready', { id });
+  const note = outbox.slice(n0).find((m) => m.to === gifteeEmail);
+  check('ready emails the giftee once', rd.status === 200 && outbox.length === n0 + 1 && !!note, JSON.stringify(rd.body));
+  check('gift-ready email never names the Santa and has no reply-to or sender name',
+    note && !/Asha|asha@/.test(note.html + note.text + note.subject) && !note.replyTo && !note.fromName);
+  const token = note && (note.html.match(/gift\.html#([A-Za-z0-9_-]{24})/) || [])[1];
+  check('gift-ready email links to the story page with a token', !!token);
+  check('second ready is refused, no second email', (await asha.call('POST', '/api/ready', { id })).status === 409 && outbox.length === n0 + 1);
+  const after = await asha.call('GET', '/api/reveal?id=' + id);
+  check('reveal shows ready time and group count', !!after.body.ready.at && after.body.ready.count === 1);
+
+  const anon = client();
+  const g = await anon.call('GET', '/api/gift?t=' + token);
+  check('gift link shows the giftee name and date, not the Santa', g.status === 200 && g.body.name === giftee && g.body.date === '2026-12-24' && !JSON.stringify(g.body).includes('Asha'), JSON.stringify(g.body));
+  check('gift link starts not passed and not thanked', g.body.passed === false && g.body.thanked === false);
+  check('bad gift token gives 404', (await anon.call('GET', '/api/gift?t=' + 'A'.repeat(24))).status === 404);
+  check('malformed gift token gives 404', (await anon.call('GET', '/api/gift?t=../x')).status === 404);
+
+  const n1 = outbox.length;
+  const ty = await anon.call('POST', '/api/gift', { t: token, action: 'thanks', note: '<b>Can\u2019t wait!</b>\n\n' + 'x'.repeat(400) });
+  const tyMail = outbox.slice(n1).find((m) => m.to === 'asha@test.dev');
+  check('thank-you goes to the Santa', ty.status === 200 && !!tyMail && tyMail.subject.includes(giftee), JSON.stringify(ty.body));
+  check('thank-you note is escaped and capped', tyMail && tyMail.html.includes('&lt;b&gt;') && !tyMail.html.includes('<b>Can') && !tyMail.text.includes('x'.repeat(201)));
+  check('second thank-you is refused', (await anon.call('POST', '/api/gift', { t: token, action: 'thanks' })).status === 409);
+
+  const gifteeC = await signIn(gifteeEmail);
+  const next = (await gifteeC.call('GET', '/api/reveal?id=' + id)).body.receiver;
+  const n2 = outbox.length;
+  const ps = await anon.call('POST', '/api/gift', { t: token, action: 'pass' });
+  const passMail = outbox.slice(n2).find((m) => m.to === nameToEmail(next));
+  check('pass it on emails the giftee\u2019s own giftee', ps.status === 200 && !!passMail && !passMail.html.includes(giftee + '<') , JSON.stringify(ps.body));
+  check('gift link now shows passed and thanked', (await anon.call('GET', '/api/gift?t=' + token)).body.passed === true);
+  check('passing twice is refused', (await anon.call('POST', '/api/gift', { t: token, action: 'pass' })).status === 409);
+  check('giftee\u2019s own site button now says already sent', (await gifteeC.call('POST', '/api/ready', { id })).status === 409);
+  check('unknown gift action rejected', (await anon.call('POST', '/api/gift', { t: token, action: 'nope' })).status === 400);
+}
 
 /* delete */
 check('organiser deletes exchange', (await org.call('DELETE', '/api/events?id=' + id)).status === 200);
