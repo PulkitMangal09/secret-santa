@@ -39,12 +39,12 @@ export function reminderMessage(ev, to) {
     subject: `\u{1F384} ${to.name}, is your Secret Santa gift wrapped yet?`,
     text: [`Hi ${to.name},`, '',
       `A little reminder from the North Pole: the Secret Santa "${ev.name}" is ${when ? `on ${when}` : 'coming up soon'}.`, '',
-      'New this year: once your gift is wrapped, open your match page and tap "Gift ready". We\u2019ll quietly tell your giftee that their present is on its way, without ever saying it\u2019s from you.', '',
+      'New this year: once your gift is wrapped, open your match page and tap "It\u2019s ready, tell [your giftee]". We\u2019ll quietly tell your giftee that their present is on its way, without ever saying it\u2019s from you.', '',
       'Your match page:', link].join('\n'),
     html: emailHtml(`Ho ho ho, ${to.name}! Is your gift wrapped? \u{1F381}`, [
       `A little reminder from the North Pole: <b>${escHtml(ev.name)}</b> is ${when ? `on <b>${escHtml(when)}</b>` : 'coming up soon'}.`,
-      '<b>New this year:</b> once your gift is wrapped, open your match page and tap <b>\u201CGift ready\u201D</b>. We\u2019ll quietly tell your giftee that their present is on its way, without ever saying it\u2019s from you.',
-      pill('\u{1F381} Wrap it') + pill('\u2B50 Tap \u201CGift ready\u201D') + pill('\u{1F92B} Stay secret'),
+      '<b>New this year:</b> once your gift is wrapped, open your match page and tap <b>\u201CIt\u2019s ready, tell \u2026\u201D</b> under your giftee\u2019s name. We\u2019ll quietly tell your giftee that their present is on its way, without ever saying it\u2019s from you.',
+      pill('\u{1F381} Wrap it') + pill('\u2B50 Tap \u201CIt\u2019s ready\u201D') + pill('\u{1F92B} Stay secret'),
     ], { href: link, text: '\u{1F381}  Open my match page' }, 'Replies to this email aren\u2019t delivered.'),
   };
 }

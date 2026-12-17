@@ -806,7 +806,7 @@ $('#orgList').addEventListener('click',async e=>{
   try{await api('POST','/api/invite',{id,email:btn.dataset.email});btn.textContent='Sent ✓'}
   catch(err){$('#dashFlash').textContent=err.message;btn.disabled=false}
  }
- if(act==='remind')ask('Send a reminder to the Santas?','Everyone who hasn’t marked their gift ready gets a short note from Secret Santa (not from you) telling them about the “Gift ready” button. People who already sent theirs are skipped.','Send reminders','Not now',async()=>{
+ if(act==='remind')ask('Send a reminder to the Santas?','Everyone who hasn’t marked their gift ready gets a short note from Secret Santa (not from you) telling them about the new “It’s ready, tell…” button on their match page. People who already sent theirs are skipped.','Send reminders','Not now',async()=>{
   btn.disabled=true;
   try{const r=await api('POST','/api/remind',{id});btn.textContent='Reminded ✓';$('#dashFlash').textContent=r.sent?`Reminder sent to ${r.sent} Santa${r.sent===1?'':'s'}. It comes from Secret Santa, not from you.`:'Everyone has already marked their gift ready, so no reminders were needed.'}
   catch(err){$('#dashFlash').textContent=err.message;btn.disabled=false}

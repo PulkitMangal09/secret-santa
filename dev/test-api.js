@@ -177,7 +177,7 @@ check('organiser not on list cannot reveal anyone', (await org.call('GET', '/api
   const sent = outbox.slice(n0), readyNow = [...mem.matches].filter(([k, m]) => k.startsWith(id + '|') && m.ready).length;
   check('reminder goes only to Santas not yet ready', rm.status === 200 && rm.body.sent === 5 - readyNow && sent.length === 5 - readyNow && !sent.some((m) => m.to === 'asha@test.dev'), JSON.stringify(rm.body));
   check('reminder comes from the site: no organiser name, no reply-to',
-    sent.every((m) => !m.fromName && !m.replyTo && !m.html.includes('Organiser<') && m.html.includes(`#e-${id}`) && /Gift ready/.test(m.text)));
+    sent.every((m) => !m.fromName && !m.replyTo && !m.html.includes('Organiser<') && m.html.includes(`#e-${id}`) && /ready, tell/.test(m.text)));
   await org.call('POST', '/api/remind', { id });
   check('reminders are rate limited per exchange', (await org.call('POST', '/api/remind', { id })).status === 429);
 }
