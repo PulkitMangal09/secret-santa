@@ -788,7 +788,7 @@ async function loadDash(freshId,flash){
   const n=e.people.filter(p=>p.opened).length,t=e.people.length;
   return `<article class="exch${e.id===freshId?' fresh':''}" data-id="${esc(e.id)}">
   <div class="exhead"><div><h3>${esc(e.name)}</h3><p class="hint">${[e.budget&&'Budget '+esc(e.budget),e.date&&esc(fmtDate(e.date)),t+' people'].filter(Boolean).join(' · ')}</p></div>
-  <div class="exacts"><button type="button" data-act="copy">Copy group link</button><button type="button" data-act="del">Delete</button></div></div>
+  <div class="exacts"><button type="button" data-act="copy">Copy group link</button><button type="button" data-act="remind">Remind Santas</button><button type="button" data-act="del">Delete</button></div></div>
   <div class="meter" role="img" aria-label="${n} of ${t} have unwrapped"><i style="width:${Math.round(n/t*100)}%"></i></div>
   <p class="hint"><b>${n} of ${t}</b> have unwrapped their match. The group link is safe to share: each person only sees their own match after signing in.</p>
   ${e.people.map((p,i)=>`<div class="prow"><span class="av c${i%3}" aria-hidden="true">${initial(p.name)}</span><span><b>${esc(p.name)}</b><small>${esc(p.email)}</small></span><span class="pill ${p.opened?'yes':'no'}">${p.opened?'Unwrapped':'Invited'}</span><button type="button" data-act="resend" data-email="${esc(p.email)}">Resend invite</button></div>`).join('')}
@@ -806,6 +806,11 @@ $('#orgList').addEventListener('click',async e=>{
   try{await api('POST','/api/invite',{id,email:btn.dataset.email});btn.textContent='Sent ✓'}
   catch(err){$('#dashFlash').textContent=err.message;btn.disabled=false}
  }
+ if(act==='remind')ask('Send a reminder to the Santas?','Everyone who hasn’t marked their gift ready gets a short note from Secret Santa (not from you) telling them about the new “It’s ready, tell…” button on their match page. People who already sent theirs are skipped.','Send reminders','Not now',async()=>{
+  btn.disabled=true;
+  try{const r=await api('POST','/api/remind',{id});btn.textContent='Reminded ✓';$('#dashFlash').textContent=r.sent?`Reminder sent to ${r.sent} Santa${r.sent===1?'':'s'}. It comes from Secret Santa, not from you.`:'Everyone has already marked their gift ready, so no reminders were needed.'}
+  catch(err){$('#dashFlash').textContent=err.message;btn.disabled=false}
+ });
  if(act==='del')ask('Delete this exchange?','Everyone’s matches are deleted for good and their invite links stop working. This can’t be undone.','Delete exchange','Keep it',async()=>{
   try{await api('DELETE','/api/events?id='+encodeURIComponent(id));loadDash()}catch(err){$('#dashFlash').textContent=err.message}
  });

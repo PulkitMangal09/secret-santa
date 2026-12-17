@@ -30,6 +30,25 @@ function readyMessage(ev, to, token) {
   };
 }
 
+// A nudge from the site to a Santa who hasn't marked their gift ready. No sender name, no reply-to.
+export function reminderMessage(ev, to) {
+  const link = `${siteUrl()}/#e-${ev.id}`;
+  const when = ev.date ? fmtDate(ev.date) : '';
+  return {
+    to: to.email,
+    subject: `\u{1F384} ${to.name}, is your Secret Santa gift wrapped yet?`,
+    text: [`Hi ${to.name},`, '',
+      `A little reminder from the North Pole: the Secret Santa "${ev.name}" is ${when ? `on ${when}` : 'coming up soon'}.`, '',
+      'New this year: once your gift is wrapped, open your match page and tap "It\u2019s ready, tell [your giftee]". We\u2019ll quietly tell your giftee that their present is on its way, without ever saying it\u2019s from you.', '',
+      'Your match page:', link].join('\n'),
+    html: emailHtml(`Ho ho ho, ${to.name}! Is your gift wrapped? \u{1F381}`, [
+      `A little reminder from the North Pole: <b>${escHtml(ev.name)}</b> is ${when ? `on <b>${escHtml(when)}</b>` : 'coming up soon'}.`,
+      '<b>New this year:</b> once your gift is wrapped, open your match page and tap <b>\u201CIt\u2019s ready, tell \u2026\u201D</b> under your giftee\u2019s name. We\u2019ll quietly tell your giftee that their present is on its way, without ever saying it\u2019s from you.',
+      pill('\u{1F381} Wrap it') + pill('\u2B50 Tap \u201CIt\u2019s ready\u201D') + pill('\u{1F92B} Stay secret'),
+    ], { href: link, text: '\u{1F381}  Open my match page' }, 'Replies to this email aren\u2019t delivered.'),
+  };
+}
+
 function thanksMessage(ev, santa, fromName, note) {
   const link = `${siteUrl()}/#e-${ev.id}`;
   return {

@@ -57,6 +57,11 @@ export const store = {
   // "gift ready" chain: true only the first time; tokenHash is the HMAC of the link secret
   markReady: (eventId, emailKey, tokenHash) => rpc('mark_ready', { p_event: eventId, p_key: emailKey, p_token: tokenHash }),
   unmarkReady: (eventId, emailKey) => rpc('unmark_ready', { p_event: eventId, p_key: emailKey }),
+  // email keys of everyone in this exchange who has marked their gift ready
+  readyKeys: async (eventId) => {
+    const rows = await rest('GET', `matches?event_id=eq.${encodeURIComponent(eventId)}&ready_at=not.is.null&select=email_key`);
+    return (rows || []).map((r) => r.email_key);
+  },
   // { ready_at, ready, total }
   matchStatus: (eventId, emailKey) => rpc('match_status', { p_event: eventId, p_key: emailKey }),
   // { event_id, sealed, thanked_at } or null
