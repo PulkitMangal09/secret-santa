@@ -50,6 +50,7 @@ Object.assign(lib.store, {
   getMatch: async (id, k) => mem.matches.get(id + '|' + k)?.s ?? null,
   markReady: async (id, k, token) => { const m = mem.matches.get(id + '|' + k); if (!m || m.ready) return false; m.ready = new Date().toISOString(); m.token = token; return true; },
   unmarkReady: async (id, k) => { const m = mem.matches.get(id + '|' + k); if (m) { m.ready = null; m.token = null; } },
+  readyKeys: async (id) => [...mem.matches].filter(([key, m]) => key.startsWith(id + '|') && m.ready).map(([key]) => key.split('|')[1]),
   matchStatus: async (id, k) => {
     const all = [...mem.matches].filter(([key]) => key.startsWith(id + '|')).map(([, m]) => m);
     return { ready_at: mem.matches.get(id + '|' + k)?.ready ?? null, ready: all.filter((m) => m.ready).length, total: all.length };

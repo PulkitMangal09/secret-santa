@@ -168,6 +168,20 @@ check('organiser not on list cannot reveal anyone', (await org.call('GET', '/api
   check('unknown gift action rejected', (await anon.call('POST', '/api/gift', { t: token, action: 'nope' })).status === 400);
 }
 
+/* reminders from the site */
+{
+  const asha = await signIn('asha@test.dev');
+  check('non-organiser cannot send reminders', (await asha.call('POST', '/api/remind', { id })).status === 403);
+  const n0 = outbox.length;
+  const rm = await org.call('POST', '/api/remind', { id });
+  const sent = outbox.slice(n0), readyNow = [...mem.matches].filter(([k, m]) => k.startsWith(id + '|') && m.ready).length;
+  check('reminder goes only to Santas not yet ready', rm.status === 200 && rm.body.sent === 5 - readyNow && sent.length === 5 - readyNow && !sent.some((m) => m.to === 'asha@test.dev'), JSON.stringify(rm.body));
+  check('reminder comes from the site: no organiser name, no reply-to',
+    sent.every((m) => !m.fromName && !m.replyTo && !m.html.includes('Organiser<') && m.html.includes(`#e-${id}`) && /Gift ready/.test(m.text)));
+  await org.call('POST', '/api/remind', { id });
+  check('reminders are rate limited per exchange', (await org.call('POST', '/api/remind', { id })).status === 429);
+}
+
 /* delete */
 check('organiser deletes exchange', (await org.call('DELETE', '/api/events?id=' + id)).status === 200);
 check('deleted exchange cannot be revealed', (await asha.call('GET', '/api/reveal?id=' + id)).status === 404);
