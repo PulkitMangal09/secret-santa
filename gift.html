@@ -1059,7 +1059,17 @@ function autoStep(now) {
   scrollTo(0, p * maxScroll()); cur.target = p;
   if (k >= 1) { if (leg.to >= cur.pause - .001) setAuto(false); else leg = { hold: now + 2600 }; }
 }
-$('#pp').onclick = () => { if (!cur) return; if (!autoOn) { if (cur.target >= cur.pause - .002) scrollTo(0, 0), cur.target = 0; } setAuto(!autoOn); };
+// Pause also mutes the carol; Auto-scroll brings it back if Pause was what muted it
+let pausedMusic = false;
+$('#pp').onclick = () => {
+  if (!cur) return;
+  if (autoOn) { if (Music.on) { Music.stop(); pausedMusic = true; } }
+  else {
+    if (cur.target >= cur.pause - .002) scrollTo(0, 0), cur.target = 0;
+    if (pausedMusic) { Music.start(cur.v.dataset.tune); pausedMusic = false; }
+  }
+  setAuto(!autoOn);
+};
 // open the envelope: flap lifts, the note slides out, music starts, then the story rolls on by itself
 let openT = 0;
 function openEnv(v, auto) {
