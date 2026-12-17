@@ -49,5 +49,19 @@ export const store = {
     return r || null;
   },
 
+  // the sealed match without marking it opened (used when sending "gift ready" notes)
+  getMatch: async (eventId, emailKey) => {
+    const rows = await rest('GET', `matches?event_id=eq.${encodeURIComponent(eventId)}&email_key=eq.${encodeURIComponent(emailKey)}&select=sealed`);
+    return rows && rows[0] ? rows[0].sealed : null;
+  },
+  // "gift ready" chain: true only the first time; tokenHash is the HMAC of the link secret
+  markReady: (eventId, emailKey, tokenHash) => rpc('mark_ready', { p_event: eventId, p_key: emailKey, p_token: tokenHash }),
+  unmarkReady: (eventId, emailKey) => rpc('unmark_ready', { p_event: eventId, p_key: emailKey }),
+  // { ready_at, ready, total }
+  matchStatus: (eventId, emailKey) => rpc('match_status', { p_event: eventId, p_key: emailKey }),
+  // { event_id, sealed, thanked_at } or null
+  giftByToken: (tokenHash) => rpc('gift_by_token', { p_token: tokenHash }),
+  setThanked: (tokenHash, on) => rpc('set_thanked', { p_token: tokenHash, p_on: on }),
+
   deleteEvent: (id) => rest('DELETE', `events?id=eq.${encodeURIComponent(id)}`, undefined, 'return=minimal'),
 };
